@@ -3,5 +3,91 @@ description: Pureza do nucleo de dominio e calculo financeiro
 alwaysApply: true
 ---
 
-- `domain/` usa apenas stdlib (`dataclasses`, `decimal`, `datetime`, `statistics`).
-- Valores monetarios usam `Money` com `Decimal` e `ROUND_HALF_UP` (nunca `float`).
+# Regra de Pureza do Nucleo de Dominio e Calculo Financeiro — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as operacoes envolvendo entidades, objetos de valor, regras de negocio e metricas financeiras em `src/vinyl_scraper/domain/` no repositorio **Amazon BR Vinyl Scraper**. O nucleo de dominio permanece 100% isolado de bibliotecas externas — operando exclusivamente sobre a biblioteca padrao Python (`dataclasses`, `decimal`, `datetime`, `statistics` e `typing`) — e impoe aritmetica decimal exata por meio do objeto de valor `Money` com `Decimal` e arredondamento `ROUND_HALF_UP`, proibindo o uso de `float` em qualquer calculo monetario.
+
+---
+
+## 1. Principios de Pureza e Precisao Financeira
+
+1. **Isolamento Estrito em Biblioteca Padrao (`stdlib`):** Os modulos sob `src/vinyl_scraper/domain/` importam exclusivamente recursos da biblioteca padrao Python (`dataclasses`, `decimal`, `datetime`, `statistics`, `typing`), mantendo independencia total de clientes HTTP, parsers HTML, drivers SQLite ou bibliotecas de apresentacao CLI.
+2. **Aritmetica Monetaria Exata (`Money` com `Decimal` e `ROUND_HALF_UP`):** Todo valor monetario (preco atual, preco historico, media, mediana, diferenca nominal e limites de custo-beneficio) e representado pelo objeto de valor `Money` encapsulando `decimal.Decimal` com quantizacao explicita de duas casas decimais (`Decimal("0.01")`) e modo de arredondamento `decimal.ROUND_HALF_UP`. O tipo `float` e estritamente proibido para representar ou operar valores financeiros.
+3. **Imutabilidade e Semantica de Dominio (`@dataclass(frozen=True)`):** Entidades de edicoes de vinil, registros de preco e objetos de valor sao modelados com `@dataclass(frozen=True)`, validando invariantes na construcao (como ausencia de valores negativos ou moedas divergentes) e rejeitando formatos nao-vinis no proprio dominio.
+4. **Determinismo Estatistico e Temporal (`statistics` e `datetime`):** Comparativos temporais (Pre-Black Friday vs. Black Friday), agregacoes estatisticas (media, mediana) e scores de custo-beneficio operam sobre datas explicitas (`datetime`) e funcoes deterministicas da `stdlib` (`statistics`), preservando a precisao decimal ate a apresentacao final.
+5. **Fronteira Etica do Dominio (`ScraperBlockedError`):** Bloqueios anti-bot e CAPTCHAs da Amazon BR sao sinalizados exclusivamente pela excecao de dominio `ScraperBlockedError`, sem qualquer logica de contorno ou simulacao no nucleo.
+
+---
+
+## 2. Matriz de Recursos Permitidos e Regras Financeiras (`domain/`)
+
+| Escopo no Dominio | Recursos Homologados (`stdlib`) | Regra Obrigatoria | Anti-Padrao Bloqueado |
+| :--- | :--- | :--- | :--- |
+| **Modelagem de Estruturas** | `dataclasses` (`@dataclass(frozen=True)`), `typing` | Entidades e objetos de valor imutaveis, tipados e autovalidados. | Classes mutaveis sem validacao ou dependencia de `pydantic`/`attrs`. |
+| **Valores Monetarios** | `decimal` (`Decimal`, `ROUND_HALF_UP`) via `Money` | Quantizacao em `Decimal("0.01")` com `ROUND_HALF_UP` e checagem de moeda. | Uso de `float`, `round()` nativo binario ou strings monetarias nao normalizadas. |
+| **Analise Estatistica** | `statistics` (`mean`, `median`), `decimal` | Calculo de media, mediana e score de custo-beneficio preservando `Decimal` / `Money`. | Conversao prematura de `Money` para `float` durante agregacoes. |
+| **Janelas Temporais** | `datetime` (`date`, `datetime`, `timezone`) | Classificacao deterministica de periodos Pre-Black Friday vs. Black Friday. | Dependencia de relogio implicito (`datetime.now()`) sem injecao de data de referencia. |
+| **Excecoes e Portas** | `typing.Protocol`, excecoes nativas | Contratos externos em `domain/ports.py` e sinalizacao via `ScraperBlockedError`. | Imports de `requests`, `httpx`, `bs4`, `sqlite3`, `rich` ou camadas externas. |
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita | Mecanismo de Verificacao |
+| :--- | :--- | :--- |
+| **Pureza `stdlib` em `domain/`** | `src/vinyl_scraper/domain/` utiliza apenas `stdlib` (`dataclasses`, `decimal`, `datetime`, `statistics`, `typing`), sem imports externos. | Analise AST (`make app-validate`) |
+| **Aritmetica `Money` (`Decimal` + `ROUND_HALF_UP`)** | Valores monetarios usam `Money` com `Decimal` e `ROUND_HALF_UP`; uso de `float` financeiro e proibido. | Revisao estatica + Mypy (`make app-validate`) |
+| **Teto de 300 Linhas** | Nenhum arquivo Python em `src/vinyl_scraper/**/*.py` pode exceder **300 linhas** de codigo. | Gate estrutural (`make app-lint`) |
+| **Docstrings em PT-BR** | Modulos, classes e metodos publicos documentados com docstrings em **PT-BR** e **zero emojis**. | `interrogate` (`make app-test`) |
+| **Cobertura Branch 100%** | Todas as ramificacoes de arredondamento, comparacao de moedas e bordas estatisticas cobertas em **100%**. | Pytest + Coverage (`make app-test`) |
+
+---
+
+## 4. Exemplos de Conformidade e Anti-Padroes Bloqueados
+
+### Padrao Conforme (`Money` com `Decimal` e `ROUND_HALF_UP`)
+
+```python
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+
+_CENTAVOS = Decimal("0.01")
+
+
+@dataclass(frozen=True)
+class Money:
+    """Representa um valor monetario exato com arredondamento financeiro."""
+
+    amount: Decimal
+    currency: str = "BRL"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.amount, float):
+            raise TypeError("Valores monetarios nao aceitam float; utilize Decimal.")
+        quantized = Decimal(self.amount).quantize(_CENTAVOS, rounding=ROUND_HALF_UP)
+        if quantized < Decimal("0.00"):
+            raise ValueError("Valor monetario nao pode ser negativo.")
+        object.__setattr__(self, "amount", quantized)
+```
+
+### Anti-Padrao Proibido (Uso de `float` ou Dependencia Externa em `domain/`)
+
+```python
+# PROIBIDO em src/vinyl_scraper/domain/
+preco_medio: float = sum([199.90, 249.50]) / 2  # Erro de precisao binaria
+import requests  # Violacao de pureza do dominio bloqueada pelo gate AST
+```
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Sempre que criar ou modificar entidades, objetos de valor (`Money`) ou regras financeiras em `src/vinyl_scraper/domain/`, execute no terminal WSL antes de commitar:
+
+```bash
+make app-lint
+make app-validate
+make app-security
+make app-test
+make app-build
+```

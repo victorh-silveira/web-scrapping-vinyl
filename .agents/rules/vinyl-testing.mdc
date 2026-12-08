@@ -3,5 +3,84 @@ description: Regras de TDD e cobertura 100% de branches
 alwaysApply: true
 ---
 
-- Novas regras de negocio nascem com testes unitarios em `tests/unit/` antes da implementacao.
-- O gate `clean_workspace.py --stage test --coverage-fail-under 100` deve passar com 100% de cobertura.
+# Regra de TDD e Cobertura 100% de Branches — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em toda criacao, alteracao ou refatoracao de regras de negocio, casos de uso e adaptadores no repositorio **Amazon BR Vinyl Scraper**. Toda nova regra de negocio nasce obrigatoriamente com testes unitarios em `tests/unit/` antes da implementacao em `src/vinyl_scraper/` (ciclo **Red -> Green -> Refactor**), e toda entrega deve passar pelo gate `scripts/operations/clean_workspace.py --stage test --coverage-fail-under 100` (`make app-test`) com **100% de cobertura de statements e branches**.
+
+---
+
+## 1. Principios de Test-Driven Development (Red -> Green -> Refactor)
+
+1. **Testes Unitarios Antes da Implementacao (`tests/unit/`):** Nenhuma entidade, objeto de valor (`Money`), regra de filtragem de nao-vinis, calculo estatistico (media, mediana, Pre-Black Friday vs. Black Friday, score de custo-beneficio) ou caso de uso pode ser implementado em `src/vinyl_scraper/` antes da escrita do respectivo teste unitario falhando em `tests/unit/`.
+2. **Ciclo Disciplinado em Tres Fases:**
+   - **Red:** Escrever o teste unitario em `tests/unit/` especificando o comportamento esperado e os casos de borda, confirmando a falha antes de produzir codigo de aplicacao.
+   - **Green:** Implementar o codigo minimo necessario em `src/vinyl_scraper/` respeitando as fronteiras DDD/Clean para aprovar o teste.
+   - **Refactor:** Eliminar duplicacoes, ajustar nomes semanticos, manter o teto de **300 linhas** por arquivo `.py` e garantir docstrings em **PT-BR** (`interrogate >= 95%`).
+3. **Gate de Cobertura 100% (`--coverage-fail-under 100`):** O comando `scripts/operations/clean_workspace.py --stage test --coverage-fail-under 100` (acionado via `make app-test`, pre-commit e CI) bloqueia qualquer codigo com cobertura de statements ou branches inferior a **100%**.
+4. **Execucao Deterministica e Offline:** Os testes unitarios em `tests/unit/` e os testes de integracao em `tests/integration/` executam 100% offline, utilizando fixtures estaticas locais, dubles em memoria que implementam os protocolos de `domain/ports.py` e bancos SQLite efemeros em `tmp_path` — sem requisicoes reais a `amazon.com.br`.
+5. **Validacao da Fronteira Etica (`ScraperBlockedError`):** Cada fluxo de coleta ou parsing deve possuir testes explicitos comprovando que respostas de CAPTCHA ou bloqueio anti-bot levantam `ScraperBlockedError` e preservam os dados coletados anteriormente.
+
+---
+
+## 2. Topologia de Testes e Responsabilidades
+
+| Diretorio | Escopo dos Testes | Estrategia de Isolamento | Requisito de Cobertura |
+| :--- | :--- | :--- | :--- |
+| **`tests/unit/`** | Regras puras de `domain/` (`Money`, entidades de vinil, filtros, estatisticas) e orquestracao em `application/` (casos de uso). | Instanciacao direta em memoria e dubles leves implementando `typing.Protocol` de `domain/ports.py`; zero I/O de disco ou rede. | **100%** de statements e branches no gate `--coverage-fail-under 100`. |
+| **`tests/integration/`** | Adaptadores concretos de `infrastructure/` (parser HTML da Amazon BR, SQLite) e fronteiras de `presentation/` (CLI Rich, exportacao JSON). | Fixtures HTML estaticas offline (incluindo pagina de CAPTCHA) e arquivos SQLite/JSON efemeros criados em `tmp_path`. | **100%** de statements e branches no gate `--coverage-fail-under 100`. |
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita | Mecanismo de Verificacao |
+| :--- | :--- | :--- |
+| **Test-First em `tests/unit/`** | Novas regras de negocio nascem com testes unitarios em `tests/unit/` antes da implementacao em `src/vinyl_scraper/`. | Revisao de diff + disciplina TDD |
+| **Cobertura Branch 100%** | O gate `scripts/operations/clean_workspace.py --stage test --coverage-fail-under 100` passa com **100%** de cobertura. | `make app-test` / `clean_workspace.py` |
+| **Isolamento Offline** | Zero chamadas de rede externas a `amazon.com.br` e zero gravacao fora de `tmp_path` (`*.db`, `output/`). | Execucao offline Pytest + `.gitignore` |
+| **Docstrings em PT-BR** | Modulos, classes e funcoes de producao e teste documentados em **PT-BR** (`interrogate >= 95%`) com **zero emojis**. | `interrogate` (`make app-test`) |
+| **Integridade sem Supressoes** | Proibido usar `# pragma: no cover`, rebaixar `--coverage-fail-under` ou usar `git commit --no-verify`. | Revisao estatica + `pre-commit` + CI |
+
+---
+
+## 4. Exemplos de Conformidade e Anti-Padroes Bloqueados
+
+### Padrao Conforme (Teste Unitario Primeiro em `tests/unit/`)
+
+```python
+# 1. Primeiro em tests/unit/domain/test_vinyl_filter.py (Fase Red)
+from decimal import Decimal
+from vinyl_scraper.domain.entities import VinylEdition
+from vinyl_scraper.domain.services import filter_vinyl_editions
+
+
+def test_filtra_edicoes_nao_vinil_mantendo_apenas_discos_validos() -> None:
+    """Garante que apenas formatos de disco de vinil permanecam na analise."""
+    edicoes = [
+        VinylEdition(asin="B001", title="Album X [Disco de Vinil]", format_label="Disco de Vinil", price=Decimal("189.90")),
+        VinylEdition(asin="B002", title="Album X [Audio CD]", format_label="Audio CD", price=Decimal("59.90")),
+    ]
+    resultado = filter_vinyl_editions(edicoes)
+    assert [item.asin for item in resultado] == ["B001"]
+```
+
+### Anti-Padroes Bloqueados
+
+1. **Code-First sem Teste Unitario:** Implementar novas regras de negocio diretamente em `src/vinyl_scraper/domain/` ou `application/` sem testes previos em `tests/unit/`.
+2. **Ramificacao Descoberta (< 100% Branch):** Deixar blocos `else`, validacoes de erro ou caminhos de `ScraperBlockedError` sem testes correspondentes.
+3. **Acesso Externo ou Residuos em Disco:** Fazer requisicoes HTTP reais para `amazon.com.br` ou criar arquivos `.db` / `output/` fora de `tmp_path` durante os testes.
+4. **Afrouxamento do Limiar:** Alterar `--coverage-fail-under 100` para valor menor ou adicionar `# pragma: no cover` para mascarar falta de testes.
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Sempre que adicionar ou modificar regras de negocio ou testes, execute no terminal WSL antes de commitar:
+
+```bash
+python3 scripts/operations/clean_workspace.py --area all --stage test --coverage-fail-under 100
+make app-lint
+make app-validate
+make app-security
+make app-build
+```

@@ -3,6 +3,95 @@ description: Fronteiras de camadas DDD e Clean Architecture
 alwaysApply: true
 ---
 
-- `domain/` nao importa `application/`, `infrastructure/` ou `presentation/`.
-- `application/` nao importa `infrastructure/` ou `presentation/`.
-- Toda integracao externa e definida via `typing.Protocol` em `domain/ports.py`.
+# Regra de Fronteiras Arquiteturais (DDD e Clean Architecture) — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as operacoes de leitura, criacao, refatoracao e revisao de codigo no repositorio **Amazon BR Vinyl Scraper**. A arquitetura segue **Domain-Driven Design (DDD)** e **Clean Architecture (Ports & Adapters)** com direcao unica de dependencias apontando estritamente de fora para dentro (`presentation` / `infrastructure` -> `application` -> `domain`), auditada automaticamente por analise de AST em `scripts/operations/clean_workspace.py --stage validate` (`make app-validate`).
+
+---
+
+## 1. Topologia de Camadas e Direcao de Dependencias (`src/vinyl_scraper/`)
+
+| Camada | Diretorio Canonico | Responsabilidade Exclusiva | Dependencias Permitidas | Dependencias Proibidas |
+| :--- | :--- | :--- | :--- | :--- |
+| **Domain** | `src/vinyl_scraper/domain/` | Entidades de vinil e edicoes, objetos de valor, regras de filtragem de nao-vinis, calculos estatisticos (media, mediana, Pre-Black Friday vs. Black Friday, score de custo-beneficio), excecoes (`ScraperBlockedError`) e portas (`domain/ports.py`). | Biblioteca padrao Python (`stdlib`, `typing`, `dataclasses`, `decimal`, `statistics`). | `application/`, `infrastructure/`, `presentation/` e qualquer biblioteca externa (`requests`, `httpx`, `bs4`, `sqlite3`, `rich`, `pydantic`). |
+| **Application** | `src/vinyl_scraper/application/` | Casos de uso (Use Cases), DTOs de aplicacao e orquestracao dos fluxos entre portas de entrada/saida e regras de dominio. | `domain/` (incluindo `domain/ports.py`) e `stdlib`. | `infrastructure/`, `presentation/` e bibliotecas concretas de HTTP, parsing HTML, banco de dados ou CLI. |
+| **Infrastructure** | `src/vinyl_scraper/infrastructure/` | Implementacoes concretas dos protocolos de `domain/ports.py` (coletor/parser HTML da Amazon BR, repositorio SQLite local, porta extensivel externa e persistencia de arquivos). | `domain/`, `application/` e bibliotecas tecnicas externas. | Importacoes circulares ou vazamento de detalhes tecnicos para `domain/` e `application/`. |
+| **Presentation** | `src/vinyl_scraper/presentation/` | Entrypoints da aplicacao, interface CLI Rich, formatadores de exportacao JSON e **composition root exclusivo** (injecao de dependencias). | `domain/`, `application/`, `infrastructure/` e bibliotecas de interface/CLI. | Regras de negocio estatisticas ou logica de parsing HTML diretamente nos comandos CLI. |
+
+---
+
+## 2. Contrato de Portas e Integracoes Externas (`domain/ports.py`)
+
+1. **Definicao Centralizada via `typing.Protocol`:** Toda integracao externa — busca e coleta na Amazon BR (`amazon.com.br`), persistencia de historico em SQLite, porta extensivel de armazenamento/notificacao externa e exportacao de relatorios — deve ser declarada como um contrato estrutural (`typing.Protocol`) em `src/vinyl_scraper/domain/ports.py`.
+2. **Desacoplamento Estrutural:** Os adaptadores em `infrastructure/` e `presentation/` satisfazem os protocolos definidos em `domain/ports.py` sem exigir acoplamento por heranca de implementacao, permitindo substituicao imediata por dubles deterministicos offline nos testes.
+3. **Fronteira Etica e Traducao de Excecoes (`ScraperBlockedError`):** Detalhes de protocolo HTTP, seletores HTML e falhas de transporte permanecem confinados em `infrastructure/`. Quando a Amazon BR apresentar CAPTCHA ou bloqueio anti-bot, o adaptador deve interromper a coleta e levantar `ScraperBlockedError`, sendo estritamente proibido implementar bypass, resolucao automatica ou simulacao de CAPTCHA.
+4. **Composition Root Exclusivo:** A instanciacao concreta dos adaptadores de `infrastructure/` e sua ligacao com os casos de uso de `application/` ocorrem exclusivamente na camada `presentation/`.
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita | Mecanismo de Verificacao |
+| :--- | :--- | :--- |
+| **Pureza de `domain/`** | Zero imports de `application/`, `infrastructure/`, `presentation/` ou pacotes externos de I/O. | Analise AST (`make app-validate`) |
+| **Isolamento de `application/`** | Zero imports de `infrastructure/` ou `presentation/`; dependencias restritas a `domain/` e `stdlib`. | Analise AST (`make app-validate`) |
+| **Portas via `typing.Protocol`** | Todo novo adaptador externo implementa um `Protocol` declarado em `domain/ports.py`. | Revisao arquitetural + Mypy |
+| **Teto de 300 Linhas** | Nenhum arquivo Python em `src/vinyl_scraper/**/*.py` pode ultrapassar **300 linhas** de codigo. | Gate estrutural (`make app-lint`) |
+| **Docstrings em PT-BR** | Modulos, classes e metodos publicos documentados com docstrings em **PT-BR** e **zero emojis**. | `interrogate` (`make app-test`) |
+| **Cobertura Branch 100%** | Cobertura estrita de **100% de branches** nas suites unitarias e de integracao offline. | Pytest + Coverage (`make app-test`) |
+| **Higiene de Runtime** | Arquivos `.env`, `*.db`, `*.sqlite` e relatorios em `output/` nunca cruzam para o codigo-fonte nem sao versionados. | `.gitignore` + `Gitleaks` (`make app-security`) |
+
+---
+
+## 4. Exemplos de Conformidade e Violacao
+
+### Padrao Conforme (Inversao de Dependencia via `domain/ports.py`)
+
+```python
+# src/vinyl_scraper/domain/ports.py
+from typing import Protocol
+
+
+class VinylCatalogPort(Protocol):
+    """Contrato estrutural para consulta de edicoes de vinil no catalogo."""
+
+    def fetch_editions(self, album_query: str) -> list[dict[str, object]]:
+        """Busca todas as edicoes disponiveis para o album informado."""
+        ...
+```
+
+```python
+# src/vinyl_scraper/application/use_cases.py
+from vinyl_scraper.domain.ports import VinylCatalogPort
+
+
+class AnalyzeAlbumPricesUseCase:
+    """Orquestra a coleta e o calculo estatistico sem conhecer adaptadores."""
+
+    def __init__(self, catalog_port: VinylCatalogPort) -> None:
+        self._catalog_port = catalog_port
+```
+
+### Anti-Padrao Proibido (Violacao de Fronteira Bloqueada pelo AST)
+
+```python
+# PROIBIDO em src/vinyl_scraper/domain/ ou src/vinyl_scraper/application/
+import sqlite3
+import requests
+from bs4 import BeautifulSoup
+from vinyl_scraper.infrastructure.sqlite_repository import SqlitePriceRepository
+```
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Sempre que criar, mover ou editar modulos em `src/vinyl_scraper/`, valide a conformidade das fronteiras no terminal WSL antes de commitar:
+
+```bash
+make app-lint
+make app-validate
+make app-security
+make app-test
+make app-build
+```

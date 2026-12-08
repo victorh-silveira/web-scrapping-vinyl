@@ -1,10 +1,65 @@
-# Matriz de Cobertura do Harness de Agentes
+# Matriz de Cobertura do Harness de IA — Amazon BR Vinyl Scraper
 
-| Domínio / Área | Regra (`.agents/rules/`) | Skill (`.agents/skills/`) | Agente (`.agents/agents/`) |
-|---|---|---|---|
-| Arquitetura DDD & Clean | `vinyl-architecture-ddd.mdc` | `analyze-debug` | `architect` |
-| Pureza do Domínio | `vinyl-domain-pure.mdc` | `analyze-debug` | `architect` |
-| Engenharia & 300 linhas | `vinyl-engineering.mdc` | `surface-sync` | `architect` |
-| TDD & Cobertura 100% | `vinyl-testing.mdc` | `precommit` | `qa-tester` |
-| CI/CD, Pre-commit & Release | `vinyl-ci-release.mdc` | `ci-release`, `precommit` | `devops-secops`, `release-engineer` |
-| Doutrina Ética & Anti-bot | `vinyl-llm-doctrine.mdc` | `repo-hygiene` | `devops-secops` |
+Documento canônico de rastreabilidade entre o ponto de entrada [`AGENTS.md`](../AGENTS.md), as regras permanentes, os subagentes especialistas, as habilidades operacionais, o manifesto MCP e os portões automatizados do repositório.
+
+---
+
+## 1. Visão Geral da Cobertura
+
+O harness em [`.agents/`](../.agents/) é composto por **16 artefatos versionados** e governados pelo manifesto [`AGENTS.md`](../AGENTS.md):
+
+| Camada do Harness | Diretório / Arquivo | Quantidade | Papel Operacional |
+| :--- | :--- | :---: | :--- |
+| **Manifesto Central (SSOT)** | [`AGENTS.md`](../AGENTS.md) | 1 | Ponto de entrada único, invariantes globais, Hard Gates e roteamento por tarefa. |
+| **Subagentes Especialistas** | [`.agents/agents/`](../.agents/agents/) | 4 | Papéis especializados (`architect`, `devops-secops`, `qa-tester`, `release-engineer`). |
+| **Regras Universais** | [`.agents/rules/`](../.agents/rules/) | 6 | Restrições normativas permanentes (`alwaysApply: true`) aplicadas em toda sessão. |
+| **Habilidades Operacionais** | [`.agents/skills/`](../.agents/skills/) | 5 | Playbooks executáveis sob demanda (`analyze-debug`, `ci-release`, `precommit`, `repo-hygiene`, `surface-sync`). |
+| **Manifesto MCP** | [`.agents/mcp.json`](../.agents/mcp.json) | 1 | Configuração autocontida e offline (`{"mcpServers": {}}`), sem credenciais externas. |
+
+---
+
+## 2. Matriz Consolidada por Domínio Operacional
+
+| Domínio / Área | Regra (`.agents/rules/`) | Skill (`.agents/skills/`) | Agente (`.agents/agents/`) | Documentação Canônica | Gate Verificador (`clean_workspace.py`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Arquitetura DDD & Clean** | [`vinyl-architecture-ddd.mdc`](../.agents/rules/vinyl-architecture-ddd.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md), [`surface-sync`](../.agents/skills/surface-sync/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`arquitetura.md`](arquitetura.md), [`structure.md`](structure.md) | `--stage validate` (análise AST) |
+| **Pureza do Domínio & Finanças** | [`vinyl-domain-pure.mdc`](../.agents/rules/vinyl-domain-pure.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`arquitetura.md`](arquitetura.md) | `--stage validate` (`mypy --strict`) |
+| **Engenharia Python 3.13 & 300 Linhas** | [`vinyl-engineering.mdc`](../.agents/rules/vinyl-engineering.mdc) | [`precommit`](../.agents/skills/precommit/SKILL.md), [`repo-hygiene`](../.agents/skills/repo-hygiene/SKILL.md), [`surface-sync`](../.agents/skills/surface-sync/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`engineering-standards.md`](engineering-standards.md), [`structure.md`](structure.md) | `--stage lint` (Ruff, `vulture`, 300 linhas) |
+| **TDD & Cobertura Branch 100%** | [`vinyl-testing.mdc`](../.agents/rules/vinyl-testing.mdc) | [`precommit`](../.agents/skills/precommit/SKILL.md), [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md) | [`qa-tester`](../.agents/agents/qa-tester.md) | [`engineering-standards.md`](engineering-standards.md) | `--stage test --coverage-fail-under 100` (`interrogate >= 95%`) |
+| **CI/CD, Pre-commit & Release** | [`vinyl-ci-release.mdc`](../.agents/rules/vinyl-ci-release.mdc) | [`ci-release`](../.agents/skills/ci-release/SKILL.md), [`precommit`](../.agents/skills/precommit/SKILL.md) | [`devops-secops`](../.agents/agents/devops-secops.md), [`release-engineer`](../.agents/agents/release-engineer.md) | [`engineering-ci-release.md`](engineering-ci-release.md), [`CHANGELOG.md`](CHANGELOG.md) | `lint`, `validate`, `security`, `test`, `build` + `commitlint` |
+| **Doutrina Ética & Anti-Bot** | [`vinyl-llm-doctrine.mdc`](../.agents/rules/vinyl-llm-doctrine.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md), [`repo-hygiene`](../.agents/skills/repo-hygiene/SKILL.md) | [`architect`](../.agents/agents/architect.md), [`devops-secops`](../.agents/agents/devops-secops.md), [`qa-tester`](../.agents/agents/qa-tester.md) | [`arquitetura.md`](arquitetura.md), [`engineering-standards.md`](engineering-standards.md) | `--stage security` (`Bandit`, `pip-audit`, `Gitleaks`) + `--stage test` |
+
+---
+
+## 3. Rastreabilidade por Artefato Individual
+
+### 3.1 Subagentes (`.agents/agents/`)
+
+| Arquivo | Escopo Coberto | Regras e Skills Vinculadas |
+| :--- | :--- | :--- |
+| [`.agents/agents/architect.md`](../.agents/agents/architect.md) | Pureza de `domain/`, inversão via `typing.Protocol` (`domain/ports.py`), orquestração em `application/` e limite de 300 linhas. | `vinyl-architecture-ddd.mdc`, `vinyl-domain-pure.mdc`, `vinyl-engineering.mdc`, `vinyl-llm-doctrine.mdc`, `analyze-debug`, `surface-sync`. |
+| [`.agents/agents/devops-secops.md`](../.agents/agents/devops-secops.md) | Paridade 1:1 entre `linters/pre-commit-config.yaml`, `Makefile`, `clean_workspace.py` e `.github/workflows/ci.yml`, além de `Bandit`, `pip-audit` e `Gitleaks`. | `vinyl-ci-release.mdc`, `vinyl-llm-doctrine.mdc`, `ci-release`, `precommit`, `repo-hygiene`. |
+| [`.agents/agents/qa-tester.md`](../.agents/agents/qa-tester.md) | Ciclo TDD (`Red -> Green -> Refactor`), fixtures determinísticas offline e cobertura de **100% de branches** no gate `test`. | `vinyl-testing.mdc`, `vinyl-llm-doctrine.mdc`, `precommit`, `analyze-debug`. |
+| [`.agents/agents/release-engineer.md`](../.agents/agents/release-engineer.md) | Validação de mensagens com `linters/commitlint.config.mjs` e sincronização entre `linters/releaserc.json` e `docs/CHANGELOG.md`. | `vinyl-ci-release.mdc`, `ci-release`, `precommit`. |
+
+### 3.2 Regras Universais (`.agents/rules/`)
+
+| Arquivo | `alwaysApply` | Escopo Normativo |
+| :--- | :---: | :--- |
+| [`.agents/rules/vinyl-architecture-ddd.mdc`](../.agents/rules/vinyl-architecture-ddd.mdc) | `true` | Proíbe imports de `infrastructure/` ou `presentation/` em `domain/` e `application/`; exige contratos via `typing.Protocol` em `domain/ports.py`. |
+| [`.agents/rules/vinyl-ci-release.mdc`](../.agents/rules/vinyl-ci-release.mdc) | `true` | Exige paridade 1:1 entre `pre-commit-config.yaml`, `Makefile`, `clean_workspace.py` e `ci.yml`, além de Conventional Commits em PT-BR. |
+| [`.agents/rules/vinyl-domain-pure.mdc`](../.agents/rules/vinyl-domain-pure.mdc) | `true` | Restringe `domain/` à `stdlib` (`dataclasses`, `decimal`, `datetime`, `statistics`, `typing`) e exige `Money` com `Decimal` e `ROUND_HALF_UP`. |
+| [`.agents/rules/vinyl-engineering.mdc`](../.agents/rules/vinyl-engineering.mdc) | `true` | Impõe `mypy --strict`, docstrings em PT-BR (`interrogate >= 95%`), teto de **300 linhas** por `.py`, `vulture` e proibição de `--no-verify`. |
+| [`.agents/rules/vinyl-llm-doctrine.mdc`](../.agents/rules/vinyl-llm-doctrine.mdc) | `true` | Proíbe contorno de CAPTCHAs da Amazon BR; exige levantamento de `ScraperBlockedError` e preservação dos dados já coletados. |
+| [`.agents/rules/vinyl-testing.mdc`](../.agents/rules/vinyl-testing.mdc) | `true` | Exige criação de testes unitários em `tests/unit/` antes da implementação e aprovação no gate `--coverage-fail-under 100`. |
+
+### 3.3 Habilidades Especializadas (`.agents/skills/`) e MCP
+
+| Arquivo | Gatilho Principal | Saídas e Verificações |
+| :--- | :--- | :--- |
+| [`.agents/skills/analyze-debug/SKILL.md`](../.agents/skills/analyze-debug/SKILL.md) | Falhas de parsing HTML na Amazon BR, filtro de edições ou cálculo de Black Friday / custo-benefício. | Fixtures offline em `tests/fixtures/` e recálculo local via `vinyl-scraper analyze --input ...`. |
+| [`.agents/skills/ci-release/SKILL.md`](../.agents/skills/ci-release/SKILL.md) | Alterações em quality gates, hooks de pre-commit, workflows CI ou regras de release. | Paridade entre `pre-commit-config.yaml`, `Makefile`, `ci.yml`, `releaserc.json` e `docs/CHANGELOG.md`. |
+| [`.agents/skills/precommit/SKILL.md`](../.agents/skills/precommit/SKILL.md) | Validação local pré-commit e diagnóstico de falhas nos estágios Python ou `commitlint`. | Execução sequencial de `lint`, `validate`, `security`, `test --coverage-fail-under 100` e `build`. |
+| [`.agents/skills/repo-hygiene/SKILL.md`](../.agents/skills/repo-hygiene/SKILL.md) | Limpeza de caches temporários, auditoria de arquivos órfãos e segregação de runtime. | Execução de `clean_workspace.py --stage clean` e auditoria de `.env`, `*.db` e `output/`. |
+| [`.agents/skills/surface-sync/SKILL.md`](../.agents/skills/surface-sync/SKILL.md) | Qualquer alteração estrutural na árvore de diretórios, CLI, Makefile ou harness `.agents/`. | Sincronização de `docs/structure.md`, `docs/agent-coverage.md`, `README.md` e `AGENTS.md`. |
+| [`.agents/mcp.json`](../.agents/mcp.json) | Configuração de servidores MCP do projeto. | Mantido como `{"mcpServers": {}}` para preservar determinismo offline e zero exposição de segredos. |

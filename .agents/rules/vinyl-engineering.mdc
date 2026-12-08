@@ -3,7 +3,89 @@ description: Padroes de engenharia Python 3.13, docstrings, tipagem estrita e te
 alwaysApply: true
 ---
 
-- Tipagem estrita (`mypy --strict`) em `src/vinyl_scraper/`.
-- Docstrings obrigatorias em PT-BR em modulos, classes e metodos publicos (`interrogate >= 95%`).
-- Teto estrito de **300 linhas** por arquivo `.py` em `src/vinyl_scraper/`.
-- Proibido codigo morto (`vulture`) ou uso de `--no-verify`.
+# Regra de Engenharia Python 3.13, Tipagem Estrita e Modularidade — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em toda criacao, edicao, refatoracao e revisao de codigo Python no repositorio **Amazon BR Vinyl Scraper**. Todo modulo sob `src/vinyl_scraper/` deve adotar idiomatismos modernos do **Python 3.13**, aprovar tipagem estrita via `mypy --strict`, manter docstrings obrigatorias em **PT-BR** em modulos, classes e metodos publicos (`interrogate >= 95%`), respeitar o teto estrito de **300 linhas** por arquivo `.py` e permanecer livre de codigo morto (`vulture`), sem qualquer contorno de verificacoes (`--no-verify`).
+
+---
+
+## 1. Principios de Engenharia Python 3.13 e Qualidade Estatica
+
+1. **Tipagem Estrita (`mypy --strict` em `src/vinyl_scraper/`):** Todas as funcoes, metodos, atributos, colecoes e retornos em `src/vinyl_scraper/` devem possuir anotacoes de tipo completas e explicitas, utilizando tipos nativos do Python 3.13 (`list[...]`, `dict[...]`, `tuple[...]`, `X | None`, `collections.abc` e parametros de tipo PEP 695 quando aplicavel). O uso de `Any` ou `# type: ignore` sem justificativa tecnica estrita e rejeitado pelo gate `validate`.
+2. **Docstrings Obrigatorias em PT-BR (`interrogate >= 95%`):** Todo modulo, classe e metodo publico deve apresentar docstring objetiva e clara redigida exclusivamente em **PT-BR**, descrevendo responsabilidade, entradas e efeitos sem redundancia. A cobertura de documentacao e auditada automaticamente por `interrogate` exigindo patamar minimo de **95%**.
+3. **Teto Estrito de 300 Linhas por Arquivo (`src/vinyl_scraper/**/*.py`):** Nenhum arquivo Python sob `src/vinyl_scraper/` pode ultrapassar **300 linhas**. Modulos que se aproximarem desse limite devem ser decompostos em unidades menores e coesas segundo o principio da responsabilidade unica (SRP), preservando as fronteiras DDD/Clean.
+4. **Higiene de Codigo e Ausencia de Codigo Morto (`vulture`):** Imports nao utilizados, variaveis ociosas, funcoes privadas sem chamadores, parametros mortos ou ramos inalcancaveis sao bloqueados pelo **Vulture** no estagio `lint`. Codigo obsoleto deve ser removido diretamente em vez de comentado ou mantido por precaucao.
+5. **Sobriedade Visual e Integridade dos Portoes:** E proibido inserir emojis em codigo-fonte, docstrings, logs ou mensagens de commit, bem como utilizar `git commit --no-verify` ou rebaixar limites de verificacao para contornar falhas de analisadores.
+
+---
+
+## 2. Matriz de Padroes Tecnicos e Ferramentas de Verificacao
+
+| Dimensao de Engenharia | Padrao Obrigatorio | Limiar / Regra | Ferramenta / Estagio |
+| :--- | :--- | :--- | :--- |
+| **Versao e Sintaxe Python** | Python 3.13+ com anotacoes nativas (`X \| None`, `collections.abc`) | Conformidade PEP 8 e idiomatismos 3.13 | Ruff (`make app-lint`) |
+| **Tipagem Estatica** | Assinaturas 100% tipadas em `src/vinyl_scraper/` | Zero erros em `mypy --strict` | Mypy (`make app-validate`) |
+| **Documentacao de Codigo** | Docstrings em **PT-BR** em modulos, classes e metodos publicos | `interrogate >= 95%` | Interrogate (`make app-test`) |
+| **Modularidade Estrutural** | Arquivos curtos e coesos por responsabilidade | Maximo **300 linhas** por `.py` em `src/vinyl_scraper/` | Gate estrutural (`make app-lint`) |
+| **Codigo Morto** | Remocao imediata de simbolos, imports e funcoes sem uso | Zero ocorrencias no Vulture | Vulture (`make app-lint`) |
+| **Integridade de Commit** | Execucao integral dos hooks antes de registrar commits | Proibido `git commit --no-verify` | Pre-commit + CI |
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita | Mecanismo de Verificacao |
+| :--- | :--- | :--- |
+| **Tipagem Estrita (`mypy --strict`)** | Todo codigo em `src/vinyl_scraper/` passa em `mypy --strict` sem tipagem implicita ou `Any` indevido. | `scripts/operations/clean_workspace.py --stage validate` |
+| **Docstrings PT-BR (`interrogate >= 95%`)** | Modulos, classes e metodos publicos documentados em **PT-BR** com cobertura minima de **95%**. | `scripts/operations/clean_workspace.py --stage test` |
+| **Teto de 300 Linhas** | Nenhum arquivo `.py` em `src/vinyl_scraper/` excede **300 linhas** de codigo. | `scripts/operations/clean_workspace.py --stage lint` |
+| **Zero Codigo Morto (`vulture`)** | Nenhum import, variavel, metodo ou classe sem uso permanece no codigo-fonte. | `scripts/operations/clean_workspace.py --stage lint` |
+| **Bloqueio de `--no-verify`** | Proibido forcar commits com `--no-verify`, suprimir linters ou usar emojis no repositorio. | `linters/pre-commit-config.yaml` + CI |
+
+---
+
+## 4. Exemplos de Conformidade e Anti-Padroes Bloqueados
+
+### Padrao Conforme (Python 3.13, Tipagem Estrita e Docstrings PT-BR)
+
+```python
+"""Servico de calculo estatistico para edicoes de vinil catalogadas."""
+
+from collections.abc import Sequence
+from decimal import Decimal, ROUND_HALF_UP
+from statistics import median
+
+_CENTAVOS = Decimal("0.01")
+
+
+class PriceStatisticsCalculator:
+    """Calcula metricas financeiras exatas sobre listas de precos em Decimal."""
+
+    def compute_median(self, prices: Sequence[Decimal]) -> Decimal:
+        """Retorna a mediana quantizada em duas casas decimais."""
+        if not prices:
+            raise ValueError("A sequencia de precos nao pode estar vazia.")
+        raw_median = Decimal(str(median(prices)))
+        return raw_median.quantize(_CENTAVOS, rounding=ROUND_HALF_UP)
+```
+
+### Anti-Padroes Bloqueados
+
+1. **Tipagem Frouxa ou Omissao de Tipos:** Definir `def parse_html(data):` sem anotacoes de parametro e retorno em `src/vinyl_scraper/`.
+2. **Docstrings Ausentes ou em Ingles:** Omitir docstring em classe/metodo publico ou redigi-la em ingles, derrubando o `interrogate` abaixo de **95%**.
+3. **Arquivo Monolitico (> 300 linhas):** Concentrar parser, filtros, metricas e formatacao CLI em um unico `.py` acima de **300 linhas**.
+4. **Codigo Morto ou Comentado:** Manter funcoes auxiliares antigas sem uso (detectadas pelo `vulture`) ou contornar hooks com `git commit --no-verify`.
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Sempre que adicionar ou modificar arquivos `.py` em `src/vinyl_scraper/`, execute os estagios completos no terminal WSL antes de commitar:
+
+```bash
+make app-lint
+make app-validate
+make app-security
+make app-test
+make app-build
+```

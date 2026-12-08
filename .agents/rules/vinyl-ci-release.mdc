@@ -3,5 +3,81 @@ description: Bidirecionalidade CI/CD, Pre-commit e Semantic Release
 alwaysApply: true
 ---
 
-- Pre-commit (`linters/pre-commit-config.yaml`) e GitHub Actions (`.github/workflows/ci.yml`) executam exatamente os mesmos comandos via `scripts/operations/clean_workspace.py`.
-- Commits seguem Conventional Commits em PT-BR validados por `linters/commitlint.config.mjs`.
+# Regra de Bidirecionalidade CI/CD, Pre-commit e Semantic Release — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as alteracoes de codigo, automacao, configuracao de linters, workflows e versionamento no repositorio **Amazon BR Vinyl Scraper**. A esteira de qualidade opera sob principio de **paridade bidirecional 1:1**: o gancho local (`linters/pre-commit-config.yaml`), os alvos do `Makefile` e o pipeline remoto do GitHub Actions (`.github/workflows/ci.yml`) delegam a execucao exatamente aos mesmos comandos e estagios do orquestrador `scripts/operations/clean_workspace.py`, enquanto todo o historico Git e governado por Conventional Commits em **PT-BR** validados por `linters/commitlint.config.mjs` e publicados via Semantic Release (`linters/releaserc.json`).
+
+---
+
+## 1. Principios de Paridade Bidirecional e Versionamento
+
+1. **Orquestrador Unico (`scripts/operations/clean_workspace.py`):** Nenhuma verificacao de qualidade, seguranca, arquitetura AST ou cobertura de testes deve ser duplicada com flags divergentes entre local e CI. Tanto `linters/pre-commit-config.yaml` quanto `.github/workflows/ci.yml` e o `Makefile` acionam `scripts/operations/clean_workspace.py`.
+2. **Simetria Local e Remota:** Qualquer ajuste em estagios, argumentos, thresholds de cobertura (**100% de branches**) ou analisadores (Ruff, Mypy, Bandit, `pip-audit`, `Gitleaks`, `interrogate`, checagem AST) exige atualizacao sincronizada entre `linters/pre-commit-config.yaml`, `Makefile`, `scripts/operations/clean_workspace.py` e `.github/workflows/ci.yml`.
+3. **Contrato Soberano de Commits (`linters/commitlint.config.mjs`):** Todas as mensagens de commit seguem estritamente Conventional Commits em **PT-BR** no formato `tipo(escopo): assunto descritivo em PT-BR`, com validacao identica no gancho local `commit-msg` e no pipeline remoto de CI.
+4. **Automacao Deterministica de Release (`linters/releaserc.json`):** O incrementamento de versao SemVer (`major`, `minor`, `patch`), a criacao de tags e a atualizacao de `docs/CHANGELOG.md` ocorrem automaticamente a partir dos commits convencionais integrados na branch principal, conforme documentado em `docs/engineering-ci-release.md`.
+
+---
+
+## 2. Matriz de Paridade Bidirecional (Local <-> CI)
+
+| Estagio / Superficie | Orquestrador (`clean_workspace.py`) | Alvo `Makefile` | Execucao Local (`pre-commit`) | Execucao Remota (`.github/workflows/ci.yml`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Lint e Estilo** | `--stage lint` | `make app-lint` | Hook de `lint` em `linters/pre-commit-config.yaml` | Job/Step de `lint` via `clean_workspace.py` |
+| **Validacao e AST** | `--stage validate` | `make app-validate` | Hook de `validate` (tipagem e fronteiras DDD/Clean) | Job/Step de `validate` via `clean_workspace.py` |
+| **Seguranca (SecOps)** | `--stage security` | `make app-security` | Hook de `security` (`Bandit`, `pip-audit`, `Gitleaks`) | Job/Step de `security` via `clean_workspace.py` |
+| **Testes e Cobertura** | `--stage test` | `make app-test` | Hook de `test` (**100% branch** + `interrogate`) | Job/Step de `test` via `clean_workspace.py` |
+| **Empacotamento / Build** | `--stage build` | `make app-build` | Hook de `build` | Job/Step de `build` via `clean_workspace.py` |
+| **Higienizacao** | `--stage clean` | `make app-clean` | Limpeza de caches e residuos temporarios | Limpeza de artefatos temporarios |
+| **Commits e Release** | `linters/commitlint.config.mjs` | N/A (gancho Git `commit-msg`) | Validacao local `commit-msg` em **PT-BR** | Validacao de commits no CI + Semantic Release (`linters/releaserc.json`) |
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita |
+| :--- | :--- |
+| **Paridade 1:1 de Comandos** | `linters/pre-commit-config.yaml` e `.github/workflows/ci.yml` executam os mesmos estagios e thresholds via `scripts/operations/clean_workspace.py`. |
+| **Sintaxe Conventional Commits PT-BR** | Cabecalho obrigatorio `tipo(escopo): assunto descritivo em PT-BR`, iniciado por verbo de acao em portugues e sem verbos em ingles no assunto. |
+| **Tipos Autorizados (`commitlint`)** | Exclusivamente: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `qa`, `refactor`, `revert`, `style`, `test`. |
+| **Escopos Autorizados (`commitlint`)** | Exclusivamente: `all`, `app`, `cli`, `config`, `deps`, `domain`, `infra`, `linters`, `parser`, `repo`, `scraper`, `test`. |
+| **Cobertura Branch 100%** | Nenhum commit ou workflow pode reduzir o limiar de **100% de cobertura de branches** ou a exigencia de docstrings em PT-BR (`interrogate`). |
+| **Sincronizacao de Release** | Manter `linters/releaserc.json` e `docs/CHANGELOG.md` alinhados aos tipos de commit homologados e as regras de `docs/engineering-ci-release.md`. |
+| **Bloqueio de Contorno (`--no-verify`)** | Proibido usar `git commit --no-verify`, desativar hooks do `pre-commit` ou versionar `.env`, `*.db`, `*.sqlite` e arquivos de `output/`. |
+| **Sobriedade Visual** | Zero emojis em mensagens de commit, notas de release, `docs/CHANGELOG.md`, workflows ou scripts. |
+
+---
+
+## 4. Exemplos de Conformidade e Anti-Padroes Bloqueados
+
+### Mensagens de Commit Conformes (PT-BR)
+
+```text
+feat(scraper): adicionar coleta de edicoes limitadas de vinil na Amazon BR
+fix(parser): corrigir extracao de preco promocional na Black Friday
+ci(linters): alinhar estagio validate entre pre-commit-config.yaml e ci.yml
+test(domain): adicionar casos de borda para calculo de mediana de precos
+docs(repo): atualizar matriz de cobertura em docs/agent-coverage.md
+```
+
+### Anti-Padroes Bloqueados pelo `commitlint` e pela Esteira
+
+1. **Verbos em Ingles no Assunto:** `feat(scraper): add vinyl edition parser` ou `fix(parser): update price regex` (bloqueado pela regra de idioma PT-BR em `linters/commitlint.config.mjs`).
+2. **Escopo Invalido ou Ausente:** `feat: adicionar filtro` ou `fix(amazon): corrigir coleta` (escopo `amazon` nao pertence ao enum homologado).
+3. **Divergencia Local vs. CI:** Adicionar um linter ou flag apenas em `.github/workflows/ci.yml` sem espelhar em `linters/pre-commit-config.yaml`, `Makefile` e `scripts/operations/clean_workspace.py`.
+4. **Contorno de Gates:** Commitar com `--no-verify` ou alterar manualmente `docs/CHANGELOG.md` fora do fluxo do Semantic Release.
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Antes de registrar qualquer commit ou finalizar alteracoes na esteira de CI/CD e release, execute no terminal WSL:
+
+```bash
+make app-lint
+make app-validate
+make app-security
+make app-test
+make app-build
+pre-commit run --config linters/pre-commit-config.yaml --all-files
+make app-clean
+```

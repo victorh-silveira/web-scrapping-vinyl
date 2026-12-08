@@ -3,5 +3,96 @@ description: Doutrina etica e anti-bot do agente
 alwaysApply: true
 ---
 
-- Nunca tentar resolver, simular ou burlar CAPTCHAs ou desafios anti-bot da Amazon BR.
-- Ao detectar bloqueio, lancar `ScraperBlockedError` e preservar os dados ja coletados.
+# Regra de Doutrina Etica e Anti-Bot — Amazon BR Vinyl Scraper
+
+Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as operacoes de coleta, parsing HTTP/HTML, tratamento de erros, persistencia e testes no repositorio **Amazon BR Vinyl Scraper**. O sistema opera estritamente dentro dos limites eticos e legais de coleta respeitosa na **Amazon BR (`amazon.com.br`)**: e terminantemente proibido resolver, simular, automatizar ou contornar CAPTCHAs ou desafios anti-bot, devendo qualquer bloqueio disparar imediatamente `ScraperBlockedError` enquanto preserva integralmente os dados ja coletados ate o momento da interrupcao.
+
+---
+
+## 1. Principios de Conduta Etica e Resiliencia com Preservacao de Dados
+
+1. **Proibicao Absoluta de Contorno Anti-Bot:** E estritamente proibido implementar, sugerir ou integrar resolvedores automaticos de CAPTCHA (OCR, servicos terceiros de resolucao, aprendizado de maquina), tecnicas de evasao de fingerprinting, rotacao abusiva de identidade ou tentativas de burlar desafios de verificacao da Amazon BR (`amazon.com.br`).
+2. **Interrupcao Imediata via `ScraperBlockedError`:** Ao identificar qualquer pagina de verificacao humana (`/errors/validateCaptcha`, formularios de CAPTCHA, bloqueios HTTP `403`/`429`/`503` por deteccao automatizada ou respostas de desafio anti-bot), o adaptador de coleta deve encerrar imediatamente as requisicoes subsequentes e lancar `ScraperBlockedError`.
+3. **Preservacao Integral dos Dados Ja Coletados:** Um bloqueio ocorrido no meio de uma lista de albuns nao pode descartar o trabalho valido ja concluido. Cada album ou lote processado antes do bloqueio deve ser persistido incrementalmente no repositorio local (SQLite via porta de dominio) ou retido na estrutura parcial da aplicacao antes da propagacao final de `ScraperBlockedError`, permitindo retomar ou exportar os registros salvos.
+4. **Ausencia de Tempestade de Retentativas (Zero Retry Storm):** Enquanto falhas transitorias isoladas de transporte podem seguir politica conservadora, a deteccao de CAPTCHA ou bloqueio anti-bot nao admite retentativa cega; a resposta obrigatoria e parar imediatamente e sinalizar `ScraperBlockedError`.
+5. **Validacao Offline e Sobriedade Visual:** Toda logica de deteccao de bloqueio e preservacao parcial deve ser validada exclusivamente com fixtures HTML estaticas offline (100% de cobertura branch), com docstrings em **PT-BR** (`interrogate >= 95%`) e **zero emojis** em logs, mensagens de erro ou documentacao.
+
+---
+
+## 2. Responsabilidades por Camada Arquitetural (`src/vinyl_scraper/`)
+
+| Camada | Papel na Doutrina Etica e Tratamento de Bloqueio | Regra Obrigatoria |
+| :--- | :--- | :--- |
+| **Domain** (`domain/`) | Define a excecao `ScraperBlockedError` (com metadados seguros como consulta/etapa interrompida e contagem de registros preservados) e as portas em `domain/ports.py`. | Zero dependencias externas (`stdlib` pura) e nenhuma referencia a detalhes HTTP. |
+| **Application** (`application/`) | Orquestra o fluxo de busca por album, persiste incrementalmente cada resultado valido na porta de repositorio e propaga `ScraperBlockedError` sem perder os dados ja gravados. | Nao silencia `ScraperBlockedError` nem descarta transacoes ja confirmadas antes da excecao. |
+| **Infrastructure** (`infrastructure/`) | Inspeciona respostas da Amazon BR para detectar marcadores de CAPTCHA ou bloqueio anti-bot, interrompe a coleta na hora e traduz o incidente em `ScraperBlockedError`. | Proibido incluir bibliotecas de bypass, solvers de CAPTCHA ou loops de retentativa sobre bloqueio. |
+| **Presentation** (`presentation/`) | Captura `ScraperBlockedError` na CLI Rich / exportador JSON, exibe aviso claro em **PT-BR** e disponibiliza o relatorio com os dados preservados ate a interrupcao. | Exit code explicito de interrupcao controlada, sem stack traces brutos nem exposicao de credenciais. |
+
+---
+
+## 3. Hard Gates Inviolaveis
+
+| Gate | Regra Estrita | Mecanismo de Verificacao |
+| :--- | :--- | :--- |
+| **Bloqueio de Bypass Anti-Bot** | Proibido qualquer codigo ou dependencia para resolver, simular ou burlar CAPTCHAs da Amazon BR. | Revisao estatica + `Bandit` / `pip-audit` (`make app-security`) |
+| **Levantamento de `ScraperBlockedError`** | Deteccao de CAPTCHA ou desafio anti-bot dispara `ScraperBlockedError` imediatamente. | Testes unitarios/integracao offline (`make app-test`) |
+| **Preservacao de Dados Coletados** | Registros validos coletados antes do bloqueio permanecem salvos no SQLite/saida parcial. | Testes de caso de uso e persistencia (`make app-test`) |
+| **Cobertura Branch 100%** | Todas as ramificacoes de deteccao de bloqueio e preservacao parcial cobertas em **100%**. | Pytest + Coverage (`make app-test`) |
+| **Tipagem, Docstrings e Teto de 300 Linhas** | `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 95%`), maximo **300 linhas** por `.py` e **zero emojis**. | `make app-lint` + `make app-validate` |
+
+---
+
+## 4. Exemplos de Conformidade e Anti-Padroes Bloqueados
+
+### Padrao Conforme (Deteccao Limpa e Preservacao Incremental)
+
+```python
+from vinyl_scraper.domain.exceptions import ScraperBlockedError
+from vinyl_scraper.domain.ports import VinylCatalogPort, VinylRepositoryPort
+
+
+class CollectVinylPricesUseCase:
+    """Coleta edicoes de vinil preservando cada album validado antes de bloqueios."""
+
+    def __init__(
+        self,
+        catalog_port: VinylCatalogPort,
+        repository_port: VinylRepositoryPort,
+    ) -> None:
+        self._catalog_port = catalog_port
+        self._repository_port = repository_port
+
+    def execute(self, album_queries: list[str]) -> int:
+        """Processa a lista de albuns e preserva registros salvos se ocorrer bloqueio."""
+        saved_count = 0
+        for query in album_queries:
+            try:
+                editions = self._catalog_port.fetch_editions(query)
+            except ScraperBlockedError as error:
+                raise ScraperBlockedError(
+                    f"Coleta interrompida por bloqueio anti-bot apos {saved_count} albuns salvos."
+                ) from error
+            self._repository_port.save_editions(editions)
+            saved_count += len(editions)
+        return saved_count
+```
+
+### Anti-Padroes Bloqueados
+
+1. **Tentativa de Bypass ou Resolucao de CAPTCHA:** Integrar bibliotecas de OCR, solvers externos ou scripts de evasao para contornar `/errors/validateCaptcha` da Amazon BR.
+2. **Descarte em Lote (All-or-Nothing) com Perda de Dados:** Acumular todos os albuns apenas em memoria e abortar sem salvar os itens ja coletados quando o 15o album sofre bloqueio.
+3. **Silenciamento de Bloqueio:** Capturar `ScraperBlockedError` e retornar lista vazia `[]` como se o album nao possuisse edicoes de vinil disponiveis.
+
+---
+
+## 5. Verificacao Obrigatoria Antes de Concluir
+
+Sempre que alterar o coletor, o parser HTML, o tratamento de `ScraperBlockedError` ou a persistencia incremental, execute no terminal WSL antes de commitar:
+
+```bash
+make app-lint
+make app-validate
+make app-security
+make app-test
+make app-build
+```
