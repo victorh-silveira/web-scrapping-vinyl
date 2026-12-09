@@ -85,11 +85,19 @@ QUALITY_PYTHON_PIN := .python-version
 QUALITY_GATE_TARGETS := gate-python-lint gate-python-validate gate-python-security gate-python-test gate-python-build gate-workflows-lint
 include linters/quality.mk
 
+COMMITLINT = npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs
+
 ci-commitlint:
-	@set -o pipefail; if [[ -n "$$COMMIT_BASE" ]]; then \
-		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --from "$$COMMIT_BASE" --to HEAD --verbose; \
+	@set -eo pipefail; if [[ "$$COMMITLINT_PR_TITLE" == 1 ]]; then \
+		IFS= read -r title; \
+		message=$$(mktemp .commitlint-pr-XXXXXX); \
+		trap 'rm -f -- "$$message"' EXIT; \
+		printf '%s\n\n%s\n' "$$title" "Validação do assunto do pull request." > "$$message"; \
+		$(COMMITLINT) --edit "$$message"; \
+	elif [[ -n "$$COMMIT_BASE" ]]; then \
+		$(COMMITLINT) --from "$$COMMIT_BASE" --to HEAD --verbose; \
 	else \
-		npx --yes -p @commitlint/cli -p @commitlint/config-conventional commitlint --config linters/commitlint.config.mjs --last --verbose; \
+		$(COMMITLINT) --last --verbose; \
 	fi
 
 ci-python: quality-parity
