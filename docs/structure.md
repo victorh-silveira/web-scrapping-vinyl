@@ -8,7 +8,9 @@ web-scrapping-vinyl/
 │   ├── skills/                 # Habilidades especializadas (SKILL.md)
 │   └── mcp.json                # Manifesto MCP
 ├── .github/
-│   ├── actions/ci/             # Composite actions (setup-python, workflows, release, pipeline-summary)
+│   ├── actions/
+│   │   ├── ci/             # Composite actions (setup-python, workflows, release)
+│   │   └── shared/         # Composite actions compartilhadas (pipeline-summary)
 │   └── workflows/ci.yml        # Pipeline CI/CD bidirecional com pre-commit
 ├── data/
 │   └── vinyls.example.json     # Catálogo JSON de exemplo
