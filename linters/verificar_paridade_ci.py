@@ -27,7 +27,9 @@ def verificar_python(makefile: str) -> None:
     declaracoes = dict(
         re.findall(r"(?m)^(QUALITY_PYTHON_PIN|QUALITY_PYPROJECT) := (.+)$", makefile)
     )
-    versao = (ROOT / declaracoes["QUALITY_PYTHON_PIN"]).read_text(encoding="utf-8").strip()
+    versao = (
+        (ROOT / declaracoes["QUALITY_PYTHON_PIN"]).read_text(encoding="utf-8").strip()
+    )
     with (ROOT / declaracoes["QUALITY_PYPROJECT"]).open("rb") as arquivo:
         config = tomllib.load(arquivo)
     ferramentas = config["tool"]
@@ -46,9 +48,13 @@ def main() -> None:
     """Exige correspondência entre os alvos locais e os jobs que liberam a entrega."""
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     verificar_python(makefile)
-    linha = next(linha for linha in makefile.splitlines() if linha.startswith("ci-local:"))
+    linha = next(
+        linha for linha in makefile.splitlines() if linha.startswith("ci-local:")
+    )
     locais = set(linha.split()[1:])
-    workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    )
     jobs = workflow["jobs"]
     obrigatorios = {
         f"ci-{job}" for job in jobs["release"]["needs"] if not job.startswith("deploy-")
@@ -57,11 +63,16 @@ def main() -> None:
         raise SystemExit(
             f"Gates divergentes entre ci-local e release: {sorted(locais ^ obrigatorios)}"
         )
-    qualidade = next(linha for linha in makefile.splitlines() if linha.startswith("ci-quality:"))
+    qualidade = next(
+        linha for linha in makefile.splitlines() if linha.startswith("ci-quality:")
+    )
     esperados = locais - {"ci-commitlint"}
     if set(qualidade.split()[1:]) != esperados:
         raise SystemExit("ci-quality deve cobrir os mesmos gates técnicos de ci-local")
-    for arquivo in (ROOT / ".pre-commit-config.yaml", ROOT / "linters/pre-commit-config.yaml"):
+    for arquivo in (
+        ROOT / ".pre-commit-config.yaml",
+        ROOT / "linters/pre-commit-config.yaml",
+    ):
         if arquivo.is_file():
             config = yaml.safe_load(arquivo.read_text(encoding="utf-8"))
             hooks = [hook for repo in config["repos"] for hook in repo["hooks"]]
