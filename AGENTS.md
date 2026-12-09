@@ -91,10 +91,10 @@ O diretório [`.agents/`](.agents/) padroniza subagentes, regras permanentes, ha
 
 | Subagente | Arquivo Canônico | Escopo de Responsabilidade |
 | :--- | :--- | :--- |
-| **Architect** | [`.agents/agents/architect.md`](.agents/agents/architect.md) | Pureza de `domain/`, inversão de dependência via `typing.Protocol` (`domain/ports.py`), orquestração em `application/` e teto de 300 linhas. |
-| **DevOps & SecOps** | [`.agents/agents/devops-secops.md`](.agents/agents/devops-secops.md) | Paridade 1:1 entre `linters/pre-commit-config.yaml`, `Makefile`, `clean_workspace.py` e `.github/workflows/ci.yml`, além de `Bandit`, `pip-audit` e `Gitleaks`. |
-| **QA Tester** | [`.agents/agents/qa-tester.md`](.agents/agents/qa-tester.md) | Ciclo TDD (`Red -> Green -> Refactor`), fixtures determinísticas offline e **100% de cobertura de branches** no gate `test`. |
-| **Release Engineer** | [`.agents/agents/release-engineer.md`](.agents/agents/release-engineer.md) | Validação de mensagens com `linters/commitlint.config.mjs` e sincronização entre `linters/releaserc.json` e `docs/CHANGELOG.md`. |
+| **Arquiteto de Software Sênior** | [`.agents/agents/arquiteto-de-software-senior.md`](.agents/agents/arquiteto-de-software-senior.md) | Pureza de `domain/`, inversão de dependência via `typing.Protocol` (`domain/ports.py`), orquestração em `application/` e teto de 300 linhas. |
+| **Engenheiro de Software & Python Sênior** | [`.agents/agents/engenheiro-de-software-senior.md`](.agents/agents/engenheiro-de-software-senior.md), [`.agents/agents/python-senior.md`](.agents/agents/python-senior.md) | Implementação limpa em Python 3.13, tipagem estrita e preservação dos contratos públicos. |
+| **DevOps & CI/CD Sênior** | [`.agents/agents/devops-senior.md`](.agents/agents/devops-senior.md), [`.agents/agents/ci-cd-senior.md`](.agents/agents/ci-cd-senior.md), [`.agents/agents/devops-github-actions-senior.md`](.agents/agents/devops-github-actions-senior.md) | Paridade 1:1 entre `.pre-commit-config.yaml`, `Makefile`, `clean_workspace.py` e `.github/workflows/ci.yml`, além de `Bandit`, `pip-audit`, `Gitleaks` e Semantic Release. |
+| **QA & Testes Sênior** | [`.agents/agents/qa-senior.md`](.agents/agents/qa-senior.md), [`.agents/agents/testes-senior.md`](.agents/agents/testes-senior.md) | Ciclo TDD (`Red -> Green -> Refactor`), fixtures determinísticas offline e **100% de cobertura de branches** no gate `test`. |
 
 ### 6.2 Regras Universais (`alwaysApply: true` em `.agents/rules/`)
 
@@ -157,11 +157,11 @@ Governada por [`linters/commitlint.config.mjs`](linters/commitlint.config.mjs) e
 | Tipo de Tarefa | Leitura Inicial Obrigatória | Subagente / Skill Recomendada |
 | :--- | :--- | :--- |
 | Qualquer alteração estrutural no repositório | este arquivo + [`docs/agent-coverage.md`](docs/agent-coverage.md) + [`docs/structure.md`](docs/structure.md) | `surface-sync` |
-| Arquitetura DDD, Clean, `domain/ports.py` ou `Money` | [`docs/arquitetura.md`](docs/arquitetura.md) + [`docs/structure.md`](docs/structure.md) | `architect` / `analyze-debug` |
-| Depuração de parsing HTML, filtros ou cálculo Black Friday | [`tests/fixtures/`](tests/fixtures/) + [`docs/arquitetura.md`](docs/arquitetura.md) | `analyze-debug` / `qa-tester` |
-| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-tester` / `precommit` |
-| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-secops` / `precommit` |
-| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `release-engineer` / `ci-release` |
+| Arquitetura DDD, Clean, `domain/ports.py` ou `Money` | [`docs/arquitetura.md`](docs/arquitetura.md) + [`docs/structure.md`](docs/structure.md) | `arquiteto-de-software-senior` / `analyze-debug` |
+| Depuração de parsing HTML, filtros ou cálculo Black Friday | [`tests/fixtures/`](tests/fixtures/) + [`docs/arquitetura.md`](docs/arquitetura.md) | `analyze-debug` / `testes-senior` |
+| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-senior` / `precommit` |
+| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-senior` / `precommit` |
+| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `ci-cd-senior` / `ci-release` |
 | Higienização de caches e auditoria de runtime | [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py) | `repo-hygiene` |
 
 ---
