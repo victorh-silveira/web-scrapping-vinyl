@@ -139,7 +139,9 @@ gate-python-build: quality-python-version
 	$(CI_WORKSPACE) --area python --stage build
 
 gate-workflows-lint:
-	actionlint .github/workflows/ci.yml
+	pre-commit validate-config .pre-commit-config.yaml
+	pre-commit validate-config linters/pre-commit-config.yaml
+	yamllint -c .yamllint.yaml .github/ linters/pre-commit-config.yaml .pre-commit-config.yaml
 
 ci-local: ci-commitlint ci-python ci-workflows
 ci-quality: ci-python ci-workflows
