@@ -28,7 +28,7 @@ Acione `repo-hygiene` sempre que executar qualquer uma das atividades abaixo:
 | **Isolamento de Runtime e Segredos** | Proibido versionar ou manter no staging arquivos `.env`, bancos `*.db`/`*.sqlite` ou relatorios em `output/`. | `.gitignore` + `Gitleaks` (`make app-security`) |
 | **Ausencia de Codigo Morto (`vulture`)** | Nenhum import, variavel, metodo ou modulo orfao sem uso permanece em `src/vinyl_scraper/` ou `tests/`. | Vulture (`make app-lint`) |
 | **Conformidade Topologica (`docs/structure.md`)** | Todos os arquivos permanecem nos diretorios canonicos (`src/vinyl_scraper/`, `tests/`, `scripts/`, `linters/`, `docs/`, `.agents/`). | Revisao estrutural + `surface-sync` |
-| **Teto de 300 Linhas e Docstrings PT-BR** | Arquivos em `src/vinyl_scraper/**/*.py` possuem no maximo **300 linhas**, docstrings em **PT-BR** (`interrogate >= 95%`) e **zero emojis**. | `make app-lint` + `make app-test` |
+| **Teto de 300 Linhas e Docstrings PT-BR** | Arquivos em `src/vinyl_scraper/**/*.py` possuem no maximo **300 linhas**, docstrings em **PT-BR** (`interrogate >= 100%`) e **zero emojis**. | `make app-lint` + `make app-test` |
 
 ---
 

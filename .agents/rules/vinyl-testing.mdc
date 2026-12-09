@@ -15,7 +15,7 @@ Contrato normativo obrigatorio para agentes de IA e desenvolvedores em toda cria
 2. **Ciclo Disciplinado em Tres Fases:**
    - **Red:** Escrever o teste unitario em `tests/unit/` especificando o comportamento esperado e os casos de borda, confirmando a falha antes de produzir codigo de aplicacao.
    - **Green:** Implementar o codigo minimo necessario em `src/vinyl_scraper/` respeitando as fronteiras DDD/Clean para aprovar o teste.
-   - **Refactor:** Eliminar duplicacoes, ajustar nomes semanticos, manter o teto de **300 linhas** por arquivo `.py` e garantir docstrings em **PT-BR** (`interrogate >= 95%`).
+   - **Refactor:** Eliminar duplicacoes, ajustar nomes semanticos, manter o teto de **300 linhas** por arquivo `.py` e garantir docstrings em **PT-BR** (`interrogate >= 100%`).
 3. **Gate de Cobertura 100% (`--coverage-fail-under 100`):** O comando `scripts/operations/clean_workspace.py --stage test --coverage-fail-under 100` (acionado via `make app-test`, pre-commit e CI) bloqueia qualquer codigo com cobertura de statements ou branches inferior a **100%**.
 4. **Execucao Deterministica e Offline:** Os testes unitarios em `tests/unit/` e os testes de integracao em `tests/integration/` executam 100% offline, utilizando fixtures estaticas locais, dubles em memoria que implementam os protocolos de `domain/ports.py` e bancos SQLite efemeros em `tmp_path` — sem requisicoes reais a `amazon.com.br`.
 5. **Validacao da Fronteira Etica (`ScraperBlockedError`):** Cada fluxo de coleta ou parsing deve possuir testes explicitos comprovando que respostas de CAPTCHA ou bloqueio anti-bot levantam `ScraperBlockedError` e preservam os dados coletados anteriormente.
@@ -38,7 +38,7 @@ Contrato normativo obrigatorio para agentes de IA e desenvolvedores em toda cria
 | **Test-First em `tests/unit/`** | Novas regras de negocio nascem com testes unitarios em `tests/unit/` antes da implementacao em `src/vinyl_scraper/`. | Revisao de diff + disciplina TDD |
 | **Cobertura Branch 100%** | O gate `scripts/operations/clean_workspace.py --stage test --coverage-fail-under 100` passa com **100%** de cobertura. | `make app-test` / `clean_workspace.py` |
 | **Isolamento Offline** | Zero chamadas de rede externas a `amazon.com.br` e zero gravacao fora de `tmp_path` (`*.db`, `output/`). | Execucao offline Pytest + `.gitignore` |
-| **Docstrings em PT-BR** | Modulos, classes e funcoes de producao e teste documentados em **PT-BR** (`interrogate >= 95%`) com **zero emojis**. | `interrogate` (`make app-test`) |
+| **Docstrings em PT-BR** | Modulos, classes e funcoes de producao e teste documentados em **PT-BR** (`interrogate >= 100%`) com **zero emojis**. | `interrogate` (`make app-test`) |
 | **Integridade sem Supressoes** | Proibido usar `# pragma: no cover`, rebaixar `--coverage-fail-under` ou usar `git commit --no-verify`. | Revisao estatica + `pre-commit` + CI |
 
 ---

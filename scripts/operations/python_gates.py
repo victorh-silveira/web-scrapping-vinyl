@@ -36,7 +36,7 @@ def _layer_of_import(module_name: str) -> str | None:
 
 def stage_lint() -> None:
     """Executa Ruff lint/format, Interrogate docstrings, Vulture código morto e lint YAML/JSON."""
-    run_tool("ruff", ["check", "--fix", "src", "tests", "scripts"], "Ruff Check (auto-fix)")
+    run_tool("ruff", ["check", "src", "tests", "scripts"], "Ruff Check")
     run_tool("ruff", ["format", "--check", "src", "tests", "scripts"], "Ruff Format Check")
     run_tool("interrogate", ["-vv", "src"], "Interrogate Docstrings")
     run_tool("vulture", [], "Vulture Dead Code Detection")
@@ -107,10 +107,18 @@ def stage_security() -> None:
     run_tool("pip_audit", [], "Pip-audit Vulnerability Scan")
     gitleaks = shutil.which("gitleaks")
     if gitleaks is None:
-        print("[OK] Gitleaks nao encontrado no PATH; pulado localmente.")
-        return
+        fail("[ERRO] Gitleaks obrigatório no PATH.")
     run_command(
-        [gitleaks, "detect", "--source", str(REPO_ROOT), "--verbose", "--redact"],
+        [
+            gitleaks,
+            "detect",
+            "--source",
+            str(REPO_ROOT),
+            "--verbose",
+            "--redact",
+            "--config",
+            str(REPO_ROOT / ".gitleaks.toml"),
+        ],
         "Gitleaks Secret Scan",
         cwd=REPO_ROOT,
     )

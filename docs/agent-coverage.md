@@ -6,14 +6,14 @@ Documento canônico de rastreabilidade entre o ponto de entrada [`AGENTS.md`](..
 
 ## 1. Visão Geral da Cobertura
 
-O harness em [`.agents/`](../.agents/) é composto por **16 artefatos versionados** e governados pelo manifesto [`AGENTS.md`](../AGENTS.md):
+O harness em [`.agents/`](../.agents/) é governado pelo manifesto [`AGENTS.md`](../AGENTS.md):
 
 | Camada do Harness | Diretório / Arquivo | Quantidade | Papel Operacional |
 | :--- | :--- | :---: | :--- |
 | **Manifesto Central (SSOT)** | [`AGENTS.md`](../AGENTS.md) | 1 | Ponto de entrada único, invariantes globais, Hard Gates e roteamento por tarefa. |
-| **Subagentes Especialistas** | [`.agents/agents/`](../.agents/agents/) | 4 | Papéis especializados (`architect`, `devops-secops`, `qa-tester`, `release-engineer`). |
-| **Regras Universais** | [`.agents/rules/`](../.agents/rules/) | 6 | Restrições normativas permanentes (`alwaysApply: true`) aplicadas em toda sessão. |
-| **Habilidades Operacionais** | [`.agents/skills/`](../.agents/skills/) | 5 | Playbooks executáveis sob demanda (`analyze-debug`, `ci-release`, `precommit`, `repo-hygiene`, `surface-sync`). |
+| **Subagentes Especialistas** | [`.agents/agents/`](../.agents/agents/) | 14 | Núcleo sênior e papéis especializados (`architect`, `devops-secops`, `qa-tester`, `release-engineer`). |
+| **Regras Universais** | [`.agents/rules/`](../.agents/rules/) | 7 | Restrições normativas permanentes (`alwaysApply: true`) aplicadas em toda sessão. |
+| **Habilidades Operacionais** | [`.agents/skills/`](../.agents/skills/) | 6 | Playbooks executáveis sob demanda (`analyze-debug`, `ci-release`, `precommit`, `repo-hygiene`, `surface-sync`). |
 | **Manifesto MCP** | [`.agents/mcp.json`](../.agents/mcp.json) | 1 | Configuração autocontida e offline (`{"mcpServers": {}}`), sem credenciais externas. |
 
 ---
@@ -25,7 +25,7 @@ O harness em [`.agents/`](../.agents/) é composto por **16 artefatos versionado
 | **Arquitetura DDD & Clean** | [`vinyl-architecture-ddd.mdc`](../.agents/rules/vinyl-architecture-ddd.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md), [`surface-sync`](../.agents/skills/surface-sync/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`arquitetura.md`](arquitetura.md), [`structure.md`](structure.md) | `--stage validate` (análise AST) |
 | **Pureza do Domínio & Finanças** | [`vinyl-domain-pure.mdc`](../.agents/rules/vinyl-domain-pure.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`arquitetura.md`](arquitetura.md) | `--stage validate` (`mypy --strict`) |
 | **Engenharia Python 3.13 & 300 Linhas** | [`vinyl-engineering.mdc`](../.agents/rules/vinyl-engineering.mdc) | [`precommit`](../.agents/skills/precommit/SKILL.md), [`repo-hygiene`](../.agents/skills/repo-hygiene/SKILL.md), [`surface-sync`](../.agents/skills/surface-sync/SKILL.md) | [`architect`](../.agents/agents/architect.md) | [`engineering-standards.md`](engineering-standards.md), [`structure.md`](structure.md) | `--stage lint` (Ruff, `vulture`, 300 linhas) |
-| **TDD & Cobertura Branch 100%** | [`vinyl-testing.mdc`](../.agents/rules/vinyl-testing.mdc) | [`precommit`](../.agents/skills/precommit/SKILL.md), [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md) | [`qa-tester`](../.agents/agents/qa-tester.md) | [`engineering-standards.md`](engineering-standards.md) | `--stage test --coverage-fail-under 100` (`interrogate >= 95%`) |
+| **TDD & Cobertura Branch 100%** | [`vinyl-testing.mdc`](../.agents/rules/vinyl-testing.mdc) | [`precommit`](../.agents/skills/precommit/SKILL.md), [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md) | [`qa-tester`](../.agents/agents/qa-tester.md) | [`engineering-standards.md`](engineering-standards.md) | `--stage test --coverage-fail-under 100` (`interrogate >= 100%`) |
 | **CI/CD, Pre-commit & Release** | [`vinyl-ci-release.mdc`](../.agents/rules/vinyl-ci-release.mdc) | [`ci-release`](../.agents/skills/ci-release/SKILL.md), [`precommit`](../.agents/skills/precommit/SKILL.md) | [`devops-secops`](../.agents/agents/devops-secops.md), [`release-engineer`](../.agents/agents/release-engineer.md) | [`engineering-ci-release.md`](engineering-ci-release.md), [`CHANGELOG.md`](CHANGELOG.md) | `lint`, `validate`, `security`, `test`, `build` + `commitlint` |
 | **Doutrina Ética & Anti-Bot** | [`vinyl-llm-doctrine.mdc`](../.agents/rules/vinyl-llm-doctrine.mdc) | [`analyze-debug`](../.agents/skills/analyze-debug/SKILL.md), [`repo-hygiene`](../.agents/skills/repo-hygiene/SKILL.md) | [`architect`](../.agents/agents/architect.md), [`devops-secops`](../.agents/agents/devops-secops.md), [`qa-tester`](../.agents/agents/qa-tester.md) | [`arquitetura.md`](arquitetura.md), [`engineering-standards.md`](engineering-standards.md) | `--stage security` (`Bandit`, `pip-audit`, `Gitleaks`) + `--stage test` |
 
@@ -49,7 +49,7 @@ O harness em [`.agents/`](../.agents/) é composto por **16 artefatos versionado
 | [`.agents/rules/vinyl-architecture-ddd.mdc`](../.agents/rules/vinyl-architecture-ddd.mdc) | `true` | Proíbe imports de `infrastructure/` ou `presentation/` em `domain/` e `application/`; exige contratos via `typing.Protocol` em `domain/ports.py`. |
 | [`.agents/rules/vinyl-ci-release.mdc`](../.agents/rules/vinyl-ci-release.mdc) | `true` | Exige paridade 1:1 entre `pre-commit-config.yaml`, `Makefile`, `clean_workspace.py` e `ci.yml`, além de Conventional Commits em PT-BR. |
 | [`.agents/rules/vinyl-domain-pure.mdc`](../.agents/rules/vinyl-domain-pure.mdc) | `true` | Restringe `domain/` à `stdlib` (`dataclasses`, `decimal`, `datetime`, `statistics`, `typing`) e exige `Money` com `Decimal` e `ROUND_HALF_UP`. |
-| [`.agents/rules/vinyl-engineering.mdc`](../.agents/rules/vinyl-engineering.mdc) | `true` | Impõe `mypy --strict`, docstrings em PT-BR (`interrogate >= 95%`), teto de **300 linhas** por `.py`, `vulture` e proibição de `--no-verify`. |
+| [`.agents/rules/vinyl-engineering.mdc`](../.agents/rules/vinyl-engineering.mdc) | `true` | Impõe `mypy --strict`, docstrings em PT-BR (`interrogate >= 100%`), teto de **300 linhas** por `.py`, `vulture` e proibição de `--no-verify`. |
 | [`.agents/rules/vinyl-llm-doctrine.mdc`](../.agents/rules/vinyl-llm-doctrine.mdc) | `true` | Proíbe contorno de CAPTCHAs da Amazon BR; exige levantamento de `ScraperBlockedError` e preservação dos dados já coletados. |
 | [`.agents/rules/vinyl-testing.mdc`](../.agents/rules/vinyl-testing.mdc) | `true` | Exige criação de testes unitários em `tests/unit/` antes da implementação e aprovação no gate `--coverage-fail-under 100`. |
 
@@ -63,3 +63,21 @@ O harness em [`.agents/`](../.agents/) é composto por **16 artefatos versionado
 | [`.agents/skills/repo-hygiene/SKILL.md`](../.agents/skills/repo-hygiene/SKILL.md) | Limpeza de caches temporários, auditoria de arquivos órfãos e segregação de runtime. | Execução de `clean_workspace.py --stage clean` e auditoria de `.env`, `*.db` e `output/`. |
 | [`.agents/skills/surface-sync/SKILL.md`](../.agents/skills/surface-sync/SKILL.md) | Qualquer alteração estrutural na árvore de diretórios, CLI, Makefile ou harness `.agents/`. | Sincronização de `docs/structure.md`, `docs/agent-coverage.md`, `README.md` e `AGENTS.md`. |
 | [`.agents/mcp.json`](../.agents/mcp.json) | Configuração de servidores MCP do projeto. | Mantido como `{"mcpServers": {}}` para preservar determinismo offline e zero exposição de segredos. |
+
+## Perfis de engenharia
+
+O [catálogo em AGENTS.md](../AGENTS.md#perfis-e-fluxo-de-trabalho) relaciona responsabilidades e stacks locais. A [regra comum](../.agents/rules/engenharia-senior.mdc) e a [skill de validação](../.agents/skills/validacao-por-camada/SKILL.md) orientam a verificação por camada.
+
+O [CI/CD-Senior](../.agents/agents/ci-cd-senior.md) verifica a paridade entre `make ci-local` e os jobs obrigatórios do GitHub Actions.
+
+## Execução do CI local
+
+Para executar uma única etapa do runner, use `make clean-workspace AREA=python STAGE=test`. O Makefile resolve o caminho do script no projeto.
+
+Na raiz do projeto, execute `make ci-local` em WSL/Linux. Cada job remoto chama o mesmo alvo de área disponível no Makefile. Para reproduzir apenas o job Python, execute `make ci-python`. A variável `CI_PYTHON` permite indicar o executável do ambiente. O verificador de paridade bloqueia divergências entre o conjunto local e as dependências da publicação.
+
+Use um ambiente Python isolado com `requirements.txt`, `requirements-dev.txt` e o projeto instalado em modo editável. Os gates usam Gitleaks, pre-commit e Yamllint. A medição de branches e a cobertura de docstrings exigem 100%. Para verificar o intervalo de commits de um PR contra a referência local da branch principal, use `COMMIT_BASE=origin/main make ci-commitlint`.
+
+Os alvos `app-lint`, `app-validate`, `app-security`, `app-test` e `app-build` chamam a mesma matriz de gates que os jobs do GitHub Actions. A matriz fica no `Makefile` e o contrato comum em `linters/quality.mk`. Uma etapa isolada pode ser executada com `make clean-workspace AREA=python STAGE=test`.
+
+O hook de pre-commit executa `make ci-quality` em todo commit. O hook de commit-msg valida a mensagem. Use `make app-clean` para limpar o workspace explicitamente.

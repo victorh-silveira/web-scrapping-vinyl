@@ -6,19 +6,6 @@ env:
 on:
   push:
     branches: [main]
-    paths:
-      - ".github/**"
-      - ".pre-commit-config.yaml"
-      - ".yamllint.yaml"
-      - "linters/**"
-      - "Makefile"
-      - "README.md"
-      - "AGENTS.md"
-      - "docs/**"
-      - "pyproject.toml"
-      - "scripts/**"
-      - "src/**"
-      - "tests/**"
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -33,10 +20,6 @@ permissions:
 jobs:
   commitlint:
     name: CI - Commitlint
-    if: >-
-      ${{ github.event_name != 'push' || (github.event.head_commit != null &&
-      !contains(github.event.head_commit.message, 'Merge branch') &&
-      !contains(github.event.head_commit.message, 'merge origin/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -52,23 +35,12 @@ jobs:
 
       - name: Commitlint | Conventional Commits
         shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            npx --yes -p @commitlint/cli -p @commitlint/config-conventional \
-              commitlint --config linters/commitlint.config.mjs \
-              --from "origin/${{ github.base_ref }}" --to "HEAD" --verbose
-          else
-            git log -1 --pretty=format:"%B" | \
-              npx --yes -p @commitlint/cli -p @commitlint/config-conventional \
-              commitlint --config linters/commitlint.config.mjs --verbose
-          fi
+        env:
+          COMMIT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: make ci-commitlint
 
   python:
     name: CI - Python
-    if: >-
-      ${{ github.event_name != 'push' || (github.event.head_commit != null &&
-      !contains(github.event.head_commit.message, 'Merge branch') &&
-      !contains(github.event.head_commit.message, 'merge origin/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -106,25 +78,8 @@ jobs:
           mv /tmp/gitleaks "$HOME/.local/bin/gitleaks"
           chmod +x "$HOME/.local/bin/gitleaks"
 
-      - name: Python | Lint
-        shell: bash
-        run: python scripts/operations/clean_workspace.py --area python --stage lint
-
-      - name: Python | Validate
-        shell: bash
-        run: python scripts/operations/clean_workspace.py --area python --stage validate
-
-      - name: Python | Seguranca
-        shell: bash
-        run: python scripts/operations/clean_workspace.py --area python --stage security
-
-      - name: Python | Testes
-        shell: bash
-        run: python scripts/operations/clean_workspace.py --area python --stage test --coverage-fail-under 100
-
-      - name: Python | Build
-        shell: bash
-        run: python scripts/operations/clean_workspace.py --area python --stage build
+      - name: Gates locais de python
+        run: make ci-python CI_PYTHON=python
 
       - name: Limpeza (caches e artefatos locais)
         shell: bash
@@ -132,10 +87,6 @@ jobs:
 
   workflows:
     name: CI - Workflows
-    if: >-
-      ${{ github.event_name != 'push' || (github.event.head_commit != null &&
-      !contains(github.event.head_commit.message, 'Merge branch') &&
-      !contains(github.event.head_commit.message, 'merge origin/')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

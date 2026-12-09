@@ -29,7 +29,7 @@ Acione `analyze-debug` sempre que ocorrer qualquer um dos cenarios abaixo:
 | **Aritmetica Decimal Exata (`Money`)** | Todo valor monetario depurado ou recalculado utiliza `Money` com `Decimal` e `ROUND_HALF_UP` (proibido `float`). | Revisao estatica + `mypy --strict` |
 | **Pureza Arquitetural DDD/Clean** | Correcoes de parsing ficam confinadas em `infrastructure/`; regras de filtragem e calculos estatisticos permanecem puros em `domain/`. | Analise AST (`make app-validate`) |
 | **TDD e Cobertura Branch 100%** | Toda falha reproduzida vira teste regressivo em `tests/unit/` ou `tests/integration/` antes da correcao, mantendo **100% de cobertura branch**. | `clean_workspace.py --stage test --coverage-fail-under 100` |
-| **Modularidade, Tipagem e Docstrings PT-BR** | Maximo **300 linhas** por `.py` em `src/vinyl_scraper/`, `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 95%`) e **zero emojis**. | `make app-lint` + `make app-validate` |
+| **Modularidade, Tipagem e Docstrings PT-BR** | Maximo **300 linhas** por `.py` em `src/vinyl_scraper/`, `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 100%`) e **zero emojis**. | `make app-lint` + `make app-validate` |
 
 ---
 
@@ -71,7 +71,7 @@ Acione `analyze-debug` sempre que ocorrer qualquer um dos cenarios abaixo:
    make app-build
    make app-clean
    ```
-2. Confirme **100% de cobertura branch**, aprovacao no `interrogate` (>= 95%), tipagem estrita (`mypy --strict`) e ausencia de regressao.
+2. Confirme **100% de cobertura branch**, aprovacao no `interrogate` (>= 100%), tipagem estrita (`mypy --strict`) e ausencia de regressao.
 
 ---
 

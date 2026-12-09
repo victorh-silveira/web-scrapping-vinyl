@@ -1,16 +1,35 @@
-cat << 'EOF' > AGENTS.md
 # AGENTS.md — Manifesto do Harness de IA do Amazon BR Vinyl Scraper
 
 Ponto de entrada canônico e Single Source of Truth (SSOT) para agentes de inteligência artificial e desenvolvedores operando neste repositório.
 
 ---
 
+## Perfis e fluxo de trabalho
+
+O ambiente Python deste projeto usa **CPython 3.13.18**, fixado em [`.python-version`](.python-version).
+
+Mantenha Money e as regras de preços no domínio, o histórico incremental em SQLite e a apresentação na CLI. Com uma fixture de CAPTCHA, confirme a interrupção da coleta e a preservação dos itens já persistidos.
+
+- [CI/CD-Senior](.agents/agents/ci-cd-senior.md) — Execute `make ci-local` antes da entrega. As áreas obrigatórias são `ci-commitlint`, `ci-python`, `ci-workflows`.
+- [DevOps-Senior](.agents/agents/devops-senior.md) — Coordena mudanças que cruzam build, CI e operação.
+- [QA-Senior](.agents/agents/qa-senior.md) — Avalia critérios de aceite, riscos e prontidão da entrega.
+- [Testes-Senior](.agents/agents/testes-senior.md) — Desenha e implementa testes de regressão por camada.
+- [Observabilidade-Senior](.agents/agents/observabilidade-senior.md) — Avalia saúde, latência e falhas operacionais.
+- [Logging-Senior](.agents/agents/logging-senior.md) — Revisa eventos de diagnóstico, correlação e redação de dados sensíveis.
+- [Engenheiro de Software-Senior](.agents/agents/engenheiro-de-software-senior.md) — Implementa mudanças de comportamento preservando os contratos públicos.
+- [Arquiteto de Software-Senior](.agents/agents/arquiteto-de-software-senior.md) — Revisa limites de domínio, portas e direção das dependências.
+- [Python-Senior](.agents/agents/python-senior.md) — Revisa tipagem, recursos e compatibilidade do código Python.
+- [DevOps-Senior · GitHub Actions](.agents/agents/devops-github-actions-senior.md) — Revisa mudanças operacionais em GitHub Actions.
+
+Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a [skill de validação por camada](.agents/skills/validacao-por-camada/SKILL.md). Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
+
+
 ## 1. Idioma, Ambiente Operacional e Sobriedade
 
-- **Ambiente de Execução**: Ambiente estritamente **WSL / Linux** com **Python 3.13+**.
+- **Ambiente de Execução**: Ambiente estritamente **WSL / Linux** com **Python 3.13.18**.
 - **Idioma Obrigatório**: Respostas, documentações técnicas, docstrings Python, logs e mensagens de commit redigidos exclusivamente em **PT-BR**.
 - **Sobriedade Visual**: Proibido o uso de emojis em código-fonte, docstrings, logs, mensagens de commit ou documentação técnica.
-- **Autoexplicabilidade**: Docstrings obrigatórias em **PT-BR** em módulos, classes e métodos públicos (validadas por `interrogate >= 95%`).
+- **Autoexplicabilidade**: Docstrings obrigatórias em **PT-BR** em módulos, classes e métodos públicos (validadas por `interrogate >= 100%`).
 
 ---
 
@@ -54,7 +73,7 @@ Nenhuma entrega, commit ou build pode ser aprovado se violar qualquer gate abaix
 | **Pureza e Precisão Financeira** | `domain/` usa apenas `stdlib`; valores monetários usam `Money` com `Decimal` e `ROUND_HALF_UP` (proibido `float`). | Revisão estática + Mypy (`make app-validate`) |
 | **Tipagem Estrita Python 3.13** | Anotações de tipo completas e estritas em todo `src/vinyl_scraper/`. | `mypy --strict` (`make app-validate`) |
 | **Teto de Modularidade (300 Linhas)** | Nenhum arquivo `.py` em `src/vinyl_scraper/**/*.py` ultrapassa **300 linhas** de código. | Gate estrutural (`make app-lint`) |
-| **Docstrings em PT-BR** | Docstrings obrigatórias em **PT-BR** em módulos, classes e métodos públicos com cobertura mínima de **95%**. | `interrogate >= 95%` (`make app-test`) |
+| **Docstrings em PT-BR** | Docstrings obrigatórias em **PT-BR** em módulos, classes e métodos públicos com cobertura mínima de **100%**. | `interrogate >= 100%` (`make app-test`) |
 | **Ausência de Código Morto** | Nenhum import, função, classe ou variável ociosa permanece no código-fonte. | `vulture` (`make app-lint`) |
 | **TDD e Cobertura Branch 100%** | Novas regras de negócio nascem com testes unitários em `tests/unit/` antes da implementação; suite 100% offline. | `clean_workspace.py --stage test --coverage-fail-under 100` |
 | **Segurança e Segredos (SecOps)** | Análise estática limpa, dependências sem CVEs críticos e zero vazamento de credenciais. | `Bandit`, `pip-audit` e `Gitleaks` (`make app-security`) |
@@ -84,7 +103,7 @@ O diretório [`.agents/`](.agents/) padroniza subagentes, regras permanentes, ha
 | **Fronteiras DDD & Clean** | [`.agents/rules/vinyl-architecture-ddd.mdc`](.agents/rules/vinyl-architecture-ddd.mdc) | Isolamento estrito de `domain/` e `application/` e portas definidas via `typing.Protocol` em `domain/ports.py`. |
 | **Bidirecionalidade CI/CD** | [`.agents/rules/vinyl-ci-release.mdc`](.agents/rules/vinyl-ci-release.mdc) | Paridade 1:1 entre `pre-commit`, `Makefile`, `clean_workspace.py` e `.github/workflows/ci.yml` + `commitlint` PT-BR. |
 | **Pureza de Domínio e Finanças** | [`.agents/rules/vinyl-domain-pure.mdc`](.agents/rules/vinyl-domain-pure.mdc) | Uso exclusivo de `stdlib` em `domain/` e valores monetários encapsulados em `Money` (`Decimal` + `ROUND_HALF_UP`, nunca `float`). |
-| **Engenharia Python 3.13** | [`.agents/rules/vinyl-engineering.mdc`](.agents/rules/vinyl-engineering.mdc) | `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 95%`), teto de **300 linhas** por `.py`, `vulture` e proibição de `--no-verify`. |
+| **Engenharia Python 3.13** | [`.agents/rules/vinyl-engineering.mdc`](.agents/rules/vinyl-engineering.mdc) | `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 100%`), teto de **300 linhas** por `.py`, `vulture` e proibição de `--no-verify`. |
 | **Doutrina Ética Anti-Bot** | [`.agents/rules/vinyl-llm-doctrine.mdc`](.agents/rules/vinyl-llm-doctrine.mdc) | Proibição de contorno de CAPTCHAs da Amazon BR; levantamento imediato de `ScraperBlockedError` preservando dados já coletados. |
 | **TDD e Cobertura 100%** | [`.agents/rules/vinyl-testing.mdc`](.agents/rules/vinyl-testing.mdc) | Testes unitários em `tests/unit/` antes da implementação e aprovação obrigatória em `--coverage-fail-under 100`. |
 
@@ -113,7 +132,7 @@ Tanto os hooks locais (`linters/pre-commit-config.yaml`) quanto o `Makefile` e o
 | `make app-lint` | `python scripts/operations/clean_workspace.py --area python --stage lint` | Formatação, estilo, `vulture` e teto de **300 linhas**. |
 | `make app-validate` | `python scripts/operations/clean_workspace.py --area python --stage validate` | `mypy --strict` e validação AST de fronteiras DDD/Clean. |
 | `make app-security` | `python scripts/operations/clean_workspace.py --area python --stage security` | `Bandit`, `pip-audit` e `Gitleaks`. |
-| `make app-test` | `python scripts/operations/clean_workspace.py --area python --stage test --coverage-fail-under 100` | `pytest` 100% offline com **100% branch** e `interrogate >= 95%`. |
+| `make app-test` | `python scripts/operations/clean_workspace.py --area python --stage test --coverage-fail-under 100` | `pytest` 100% offline com **100% branch** e `interrogate >= 100%`. |
 | `make app-build` | `python scripts/operations/clean_workspace.py --area python --stage build` | Empacotamento e integridade estrutural do build. |
 | `make app-clean` | `python scripts/operations/clean_workspace.py --area python --stage clean` | Remoção de caches e artefatos temporários locais. |
 

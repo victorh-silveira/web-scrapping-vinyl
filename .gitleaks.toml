@@ -1,11 +1,11 @@
-title = "Gitleaks configuration for web-scrapping-vinyl"
+title = "web-scrapping-vinyl - Gitleaks"
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Allowlist test fixtures and example files"
+description = "Exceções locais mantidas para exemplos, fixtures ou artefatos"
 paths = [
-  '''tests/fixtures/.*''',
-  '''data/vinyls\.example\.json''',
+    '''tests/fixtures/.*''',
+    '''data/vinyls\.example\.json''',
 ]

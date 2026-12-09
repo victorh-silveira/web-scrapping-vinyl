@@ -1,6 +1,6 @@
 # Amazon BR Vinyl Smart Scraper
 
-[![Python](https://img.shields.io/badge/Python-3.13-3776AB?style=for-the-badge&logo=python&logoColor=white)](.python-version)
+[![Python](https://img.shields.io/badge/Python-3.13.18-3776AB?style=for-the-badge&logo=python&logoColor=white)](.python-version)
 [![Architecture](https://img.shields.io/badge/Architecture-DDD%20%7C%20Clean%20%7C%20SOLID-0A66C2?style=for-the-badge)](docs/arquitetura.md)
 [![Types](https://img.shields.io/badge/mypy-strict-2A6DB0?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![Lint](https://img.shields.io/badge/Ruff-lint%20%7C%20format-D7FF64?style=for-the-badge&logo=ruff&logoColor=black)](pyproject.toml)
@@ -27,6 +27,8 @@ WebScraper inteligente para discos de vinil na **Amazon BR (`amazon.com.br`)**, 
 ---
 
 ## Arquitetura & Documentação
+
+- [Índice da documentação técnica](docs/README.md)
 
 - [Arquitetura Técnica (DDD + Clean Architecture)](docs/arquitetura.md)
 - [Inventário Estrutural](docs/structure.md)
