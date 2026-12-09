@@ -1,5 +1,5 @@
 ---
-name: analyze-debug
+name: vinyl-analyze-debug
 description: Depura parsing HTML da Amazon BR, classificacao de edicoes e calculo de Black Friday/custo-beneficio.
 ---
 
@@ -11,7 +11,7 @@ Habilidade especializada para diagnostico, reproducao deterministica offline e c
 
 ## 1. Quando Acionar Esta Habilidade
 
-Acione `analyze-debug` sempre que ocorrer qualquer um dos cenarios abaixo:
+Acione `vinyl-analyze-debug` sempre que ocorrer qualquer um dos cenarios abaixo:
 
 - **Falhas de Parsing HTML (`infrastructure/`):** Seletores quebrados na Amazon BR, preco ausente ou mal formatado (`R$ 1.299,90`), titulo/ASIN nao extraidos ou identificacao incorreta de paginas de bloqueio anti-bot (`ScraperBlockedError`).
 - **Erro na Classificacao de Edicoes (`domain/`):** Falsos positivos (CDs, arquivos digitais, fitas cassete ou boxes sem vinil entrando na analise) ou falsos negativos (edicoes validas de LP, vinil duplo ou 180g descartadas indevidamente).
@@ -93,5 +93,5 @@ Antes de depurar ou alterar regras de parsing, classificacao ou estatisticas, co
 
 1. Garanta que a fixture HTML utilizada em `tests/fixtures/` esta anonimizada e coberta por testes automatizados.
 2. Execute `make app-lint`, `make app-validate`, `make app-security`, `make app-test`, `make app-build` e `make app-clean`.
-3. Atualize a documentacao tecnica pertinente caso alguma regra de classificacao ou calculo tenha mudado (`surface-sync`).
+3. Atualize a documentacao tecnica pertinente caso alguma regra de classificacao ou calculo tenha mudado (`vinyl-surface-sync`).
 4. Registre o commit em **PT-BR** utilizando escopos validos em `linters/commitlint.config.mjs` (como `fix(parser): ...`, `fix(scraper): ...` ou `fix(domain): ...`).

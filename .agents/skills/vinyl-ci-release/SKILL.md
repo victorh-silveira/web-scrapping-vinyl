@@ -1,5 +1,5 @@
 ---
-name: ci-release
+name: vinyl-ci-release
 description: Mantem a paridade bidirecional entre pre-commit, Makefile, GitHub Actions e Semantic Release.
 ---
 
@@ -11,7 +11,7 @@ Habilidade especializada para configurar, auditar e manter a paridade bidirecion
 
 ## 1. Quando Acionar Esta Habilidade
 
-Acione `ci-release` sempre que realizar qualquer uma das atividades abaixo:
+Acione `vinyl-ci-release` sempre que realizar qualquer uma das atividades abaixo:
 
 - **Alteracao ou Adicao de Quality Gates:** Modificar estagios, argumentos, linters ou thresholds em `scripts/operations/clean_workspace.py`, `Makefile`, `linters/pre-commit-config.yaml` ou `.github/workflows/ci.yml`.
 - **Evolucao de Regras de Commit (`linters/commitlint.config.mjs`):** Atualizar tipos, escopos permitidos ou regras de bloqueio de verbos em ingles para Conventional Commits em **PT-BR**.
@@ -62,7 +62,7 @@ Acione `ci-release` sempre que realizar qualquer uma das atividades abaixo:
 2. Verifique se os ganchos locais do Git estao ativos (`pre-commit install --config linters/pre-commit-config.yaml --hook-type pre-commit --hook-type commit-msg`).
 
 ### Etapa 4: Fechamento e Registro em PT-BR
-1. Atualize `docs/engineering-ci-release.md`, `docs/agent-coverage.md` e `AGENTS.md` caso algum estagio, escopo ou regra de release tenha sido modificado (`surface-sync`).
+1. Atualize `docs/engineering-ci-release.md`, `docs/agent-coverage.md` e `AGENTS.md` caso algum estagio, escopo ou regra de release tenha sido modificado (`vinyl-surface-sync`).
 2. Finalize com Conventional Commit em **PT-BR** validado pelo `commitlint` (por exemplo: `ci(linters): alinhar estagios de validacao entre pre-commit e github actions`).
 
 ---

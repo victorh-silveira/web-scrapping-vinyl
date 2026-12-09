@@ -1,5 +1,5 @@
 ---
-name: repo-hygiene
+name: vinyl-repo-hygiene
 description: Limpa caches, artefatos temporarios e verifica arquivos orfaos.
 ---
 
@@ -11,7 +11,7 @@ Habilidade especializada para higienizacao deterministica do workspace, remocao 
 
 ## 1. Quando Acionar Esta Habilidade
 
-Acione `repo-hygiene` sempre que executar qualquer uma das atividades abaixo:
+Acione `vinyl-repo-hygiene` sempre que executar qualquer uma das atividades abaixo:
 
 - **Preparacao Antes de Commits ou Builds:** Expurgar diretorios de cache (`__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.coverage`, `htmlcov/`, `build/`, `dist/`, `*.egg-info`) antes de registrar commits ou validar empacotamento.
 - **Auditoria de Arquivos Orfaos e Codigo Morto:** Detectar modulos, fixtures, scripts ou simbolos sem referencias no projeto (`vulture`) apos refatoracoes arquiteturais ou movimentacao de arquivos.
@@ -27,7 +27,7 @@ Acione `repo-hygiene` sempre que executar qualquer uma das atividades abaixo:
 | **Limpeza Deterministica (`clean_workspace.py`)** | Executar `python scripts/operations/clean_workspace.py --area python --stage clean` (ou `make app-clean`) antes de concluir builds e entregas. | `clean_workspace.py --stage clean` |
 | **Isolamento de Runtime e Segredos** | Proibido versionar ou manter no staging arquivos `.env`, bancos `*.db`/`*.sqlite` ou relatorios em `output/`. | `.gitignore` + `Gitleaks` (`make app-security`) |
 | **Ausencia de Codigo Morto (`vulture`)** | Nenhum import, variavel, metodo ou modulo orfao sem uso permanece em `src/vinyl_scraper/` ou `tests/`. | Vulture (`make app-lint`) |
-| **Conformidade Topologica (`docs/structure.md`)** | Todos os arquivos permanecem nos diretorios canonicos (`src/vinyl_scraper/`, `tests/`, `scripts/`, `linters/`, `docs/`, `.agents/`). | Revisao estrutural + `surface-sync` |
+| **Conformidade Topologica (`docs/structure.md`)** | Todos os arquivos permanecem nos diretorios canonicos (`src/vinyl_scraper/`, `tests/`, `scripts/`, `linters/`, `docs/`, `.agents/`). | Revisao estrutural + `vinyl-surface-sync` |
 | **Teto de 300 Linhas e Docstrings PT-BR** | Arquivos em `src/vinyl_scraper/**/*.py` possuem no maximo **300 linhas**, docstrings em **PT-BR** (`interrogate >= 100%`) e **zero emojis**. | `make app-lint` + `make app-test` |
 
 ---

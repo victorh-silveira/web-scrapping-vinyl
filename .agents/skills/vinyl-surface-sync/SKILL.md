@@ -1,5 +1,5 @@
 ---
-name: surface-sync
+name: vinyl-surface-sync
 description: Garante sincronizacao entre codigo, testes, Makefile, docs/ e README.md.
 ---
 
@@ -11,7 +11,7 @@ Habilidade especializada para garantir a consistencia documental, estrutural e o
 
 ## 1. Quando Acionar Esta Habilidade
 
-Acione `surface-sync` sempre que concluir qualquer uma das alteracoes abaixo:
+Acione `vinyl-surface-sync` sempre que concluir qualquer uma das alteracoes abaixo:
 
 - **Mudancas na Topologia de Diretorios ou Modulos:** Criar, renomear, mover ou remover pacotes e arquivos em `src/vinyl_scraper/`, `tests/`, `scripts/`, `linters/` ou `.agents/` (exige atualizacao em `docs/structure.md`).
 - **Evolucao do Harness de IA (`.agents/` e `AGENTS.md`):** Adicionar ou alterar subagentes em `.agents/agents/`, regras em `.agents/rules/`, habilidades em `.agents/skills/` ou servidores em `.agents/mcp.json` (exige atualizacao em `docs/agent-coverage.md` e `AGENTS.md`).
@@ -24,7 +24,7 @@ Acione `surface-sync` sempre que concluir qualquer uma das alteracoes abaixo:
 
 | Gate | Regra Estrita | Mecanismo de Verificacao |
 | :--- | :--- | :--- |
-| **Atualizacao Estrutural (`docs/structure.md`)** | Toda criacao, remocao ou movimentacao de arquivos e pacotes e refletida na arvore documentada em `docs/structure.md`. | Revisao de diff + `surface-sync` |
+| **Atualizacao Estrutural (`docs/structure.md`)** | Toda criacao, remocao ou movimentacao de arquivos e pacotes e refletida na arvore documentada em `docs/structure.md`. | Revisao de diff + `vinyl-surface-sync` |
 | **Rastreabilidade do Harness (`docs/agent-coverage.md`)** | Todo subagente, regra `.mdc`, habilidade `SKILL.md` e servidor MCP permanece mapeado em `docs/agent-coverage.md` e `AGENTS.md`. | Revisao de cobertura + `AGENTS.md` |
 | **Fidelidade do `README.md`** | Comandos de instalacao, execucao CLI (`vinyl-scraper`), exemplos e requisitos refletem exatamente o comportamento atual do codigo. | Revisao tecnica + testes CLI |
 | **Paridade de Gates (`Makefile` <-> `clean_workspace.py`)** | Alvos do `Makefile` (`app-lint`, `app-validate`, `app-security`, `app-test`, `app-build`, `app-clean`) espelham fielmente `scripts/operations/clean_workspace.py`, `linters/pre-commit-config.yaml` e `.github/workflows/ci.yml`. | `pre-commit` + CI |

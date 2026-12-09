@@ -1,5 +1,5 @@
 ---
-name: precommit
+name: vinyl-precommit
 description: Executa e valida os hooks locais bidirecionais de pre-commit e commitlint.
 ---
 
@@ -11,7 +11,7 @@ Habilidade especializada para executar, auditar e diagnosticar os portoes locais
 
 ## 1. Quando Acionar Esta Habilidade
 
-Acione `precommit` sempre que precisar executar ou validar qualquer um dos cenarios abaixo:
+Acione `vinyl-precommit` sempre que precisar executar ou validar qualquer um dos cenarios abaixo:
 
 - **Pre-Check Antes de Qualquer Commit:** Validar codigo Python, tipagem estrita (`mypy --strict`), fronteiras DDD/Clean via AST, seguranca (`Bandit`, `pip-audit`, `Gitleaks`), docstrings em PT-BR (`interrogate >= 100%`), **100% de cobertura branch** e empacotamento antes de registrar um commit.
 - **Diagnostico de Bloqueio em Hook Local ou CI:** Identificar a causa raiz quando `pre-commit run` ou algum job de `.github/workflows/ci.yml` falhar em estagios de `lint`, `validate`, `security`, `test`, `build` ou `commitlint`.
