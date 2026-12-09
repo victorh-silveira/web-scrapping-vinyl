@@ -1,3 +1,16 @@
+## [1.0.3](https://github.com/victorh-silveira/web-scrapping-vinyl/compare/v1.0.2...v1.0.3) (2026-12-09)
+
+### Correções
+
+* **repo:** alinhar harness e gates de qualidade ([1334698](https://github.com/victorh-silveira/web-scrapping-vinyl/commit/1334698e62ef7786f386faa4c7560e9f48ad8cd5))
+* **repo:** validar o título do PR antes da integração ([cf0b2cd](https://github.com/victorh-silveira/web-scrapping-vinyl/commit/cf0b2cd1565f2d5c51d6458cf333994191cdd021))
+* **repo:** validar o título do PR antes da integração ([5bbaee9](https://github.com/victorh-silveira/web-scrapping-vinyl/commit/5bbaee9c68d5e475df2b32b7838d192c72986d0a))
+
+### Documentação
+
+* **repo:** consolidar manifesto AGENTS.md, harness .agents e matriz de cobertura ([e6cf7ac](https://github.com/victorh-silveira/web-scrapping-vinyl/commit/e6cf7ac86a8226120e1e19746de18cd7b4add562))
+* **repo:** padroniza badges do README com estilo for-the-badge ([bfbd10b](https://github.com/victorh-silveira/web-scrapping-vinyl/commit/bfbd10b6e4a840ea42f2df0280c8ac3602658354))
+
 ## [1.0.2](https://github.com/victorh-silveira/web-scrapping-vinyl/compare/v1.0.1...v1.0.2) (2026-11-21)
 
 ### Build e Dependências
