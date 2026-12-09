@@ -15,7 +15,7 @@ Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as 
 2. **Interrupcao Imediata via `ScraperBlockedError`:** Ao identificar qualquer pagina de verificacao humana (`/errors/validateCaptcha`, formularios de CAPTCHA, bloqueios HTTP `403`/`429`/`503` por deteccao automatizada ou respostas de desafio anti-bot), o adaptador de coleta deve encerrar imediatamente as requisicoes subsequentes e lancar `ScraperBlockedError`.
 3. **Preservacao Integral dos Dados Ja Coletados:** Um bloqueio ocorrido no meio de uma lista de albuns nao pode descartar o trabalho valido ja concluido. Cada album ou lote processado antes do bloqueio deve ser persistido incrementalmente no repositorio local (SQLite via porta de dominio) ou retido na estrutura parcial da aplicacao antes da propagacao final de `ScraperBlockedError`, permitindo retomar ou exportar os registros salvos.
 4. **Ausencia de Tempestade de Retentativas (Zero Retry Storm):** Enquanto falhas transitorias isoladas de transporte podem seguir politica conservadora, a deteccao de CAPTCHA ou bloqueio anti-bot nao admite retentativa cega; a resposta obrigatoria e parar imediatamente e sinalizar `ScraperBlockedError`.
-5. **Validacao Offline e Sobriedade Visual:** Toda logica de deteccao de bloqueio e preservacao parcial deve ser validada exclusivamente com fixtures HTML estaticas offline (100% de cobertura branch), com docstrings em **PT-BR** (`interrogate >= 95%`) e **zero emojis** em logs, mensagens de erro ou documentacao.
+5. **Validacao Offline e Sobriedade Visual:** Toda logica de deteccao de bloqueio e preservacao parcial deve ser validada exclusivamente com fixtures HTML estaticas offline (100% de cobertura branch), com docstrings em **PT-BR** (`interrogate >= 100%`) e **zero emojis** em logs, mensagens de erro ou documentacao.
 
 ---
 
@@ -38,7 +38,7 @@ Contrato normativo obrigatorio para agentes de IA e desenvolvedores em todas as 
 | **Levantamento de `ScraperBlockedError`** | Deteccao de CAPTCHA ou desafio anti-bot dispara `ScraperBlockedError` imediatamente. | Testes unitarios/integracao offline (`make app-test`) |
 | **Preservacao de Dados Coletados** | Registros validos coletados antes do bloqueio permanecem salvos no SQLite/saida parcial. | Testes de caso de uso e persistencia (`make app-test`) |
 | **Cobertura Branch 100%** | Todas as ramificacoes de deteccao de bloqueio e preservacao parcial cobertas em **100%**. | Pytest + Coverage (`make app-test`) |
-| **Tipagem, Docstrings e Teto de 300 Linhas** | `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 95%`), maximo **300 linhas** por `.py` e **zero emojis**. | `make app-lint` + `make app-validate` |
+| **Tipagem, Docstrings e Teto de 300 Linhas** | `mypy --strict`, docstrings em **PT-BR** (`interrogate >= 100%`), maximo **300 linhas** por `.py` e **zero emojis**. | `make app-lint` + `make app-validate` |
 
 ---
 

@@ -27,7 +27,7 @@ Acione `ci-release` sempre que realizar qualquer uma das atividades abaixo:
 | **Paridade 1:1 de Gates** | `.github/workflows/ci.yml`, `linters/pre-commit-config.yaml` e `Makefile` executam exatamente os mesmos comandos e thresholds via `scripts/operations/clean_workspace.py`. | Revisao de diff + `pre-commit` |
 | **Contrato `commitlint` em PT-BR** | Mensagens de commit obedecem ao formato `tipo(escopo): assunto descritivo em PT-BR` com tipos e escopos homologados em `linters/commitlint.config.mjs` e zero verbos em ingles no assunto. | Gancho `commit-msg` + CI |
 | **Sincronizacao `linters/releaserc.json`** | `linters/releaserc.json` permanece alinhado aos tipos do `commitlint` e gera automaticamente `docs/CHANGELOG.md` sem edicoes manuais divergentes. | Validacao JSON + `docs/engineering-ci-release.md` |
-| **Integridade dos Scanners e Cobertura** | Manter ativos e sem rebaixamento: AST boundaries, `mypy --strict`, `interrogate >= 95%`, teto de **300 linhas**, **100% de cobertura branch**, `Bandit`, `pip-audit` e `Gitleaks`. | `make app-lint` / `validate` / `security` / `test` |
+| **Integridade dos Scanners e Cobertura** | Manter ativos e sem rebaixamento: AST boundaries, `mypy --strict`, `interrogate >= 100%`, teto de **300 linhas**, **100% de cobertura branch**, `Bandit`, `pip-audit` e `Gitleaks`. | `make app-lint` / `validate` / `security` / `test` |
 | **Proibicao de `--no-verify` e Segredos** | Nunca usar `git commit --no-verify` nem versionar `.env`, bancos `*.db`/`*.sqlite` ou relatorios em `output/`. | `.gitignore` + `Gitleaks` + hooks Git |
 | **Sobriedade Visual** | Proibido inserir emojis em workflows, configuracoes de release, `docs/CHANGELOG.md`, logs ou mensagens de commit. | Revisao estatica + `commitlint` |
 

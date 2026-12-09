@@ -46,7 +46,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Vinyl Scraper Clean Workspace Quality Gate")
     parser.add_argument("--area", choices=AREAS, default="python")
     parser.add_argument("--stage", required=True, choices=STAGES)
-    parser.add_argument("--coverage-fail-under", type=int, default=100)
+    parser.add_argument("--coverage-fail-under", type=int, choices=(100,), default=100)
     args = parser.parse_args()
     use_repo_cwd()
     _dispatch(args.area, args.stage, args.coverage_fail_under)

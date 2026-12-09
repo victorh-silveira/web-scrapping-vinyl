@@ -3,18 +3,18 @@ description: Publica resumo da execucao dos jobs no GitHub Step Summary
 
 inputs:
   commitlint:
+    description: Resultado do job commitlint
     required: false
     default: "skipped"
-    type: string
   python:
+    description: Resultado do job python
     required: true
-    type: string
   workflows:
+    description: Resultado do job workflows
     required: true
-    type: string
   release:
+    description: Resultado do job release
     required: true
-    type: string
 
 runs:
   using: composite

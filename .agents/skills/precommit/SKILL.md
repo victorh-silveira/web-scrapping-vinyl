@@ -13,7 +13,7 @@ Habilidade especializada para executar, auditar e diagnosticar os portoes locais
 
 Acione `precommit` sempre que precisar executar ou validar qualquer um dos cenarios abaixo:
 
-- **Pre-Check Antes de Qualquer Commit:** Validar codigo Python, tipagem estrita (`mypy --strict`), fronteiras DDD/Clean via AST, seguranca (`Bandit`, `pip-audit`, `Gitleaks`), docstrings em PT-BR (`interrogate >= 95%`), **100% de cobertura branch** e empacotamento antes de registrar um commit.
+- **Pre-Check Antes de Qualquer Commit:** Validar codigo Python, tipagem estrita (`mypy --strict`), fronteiras DDD/Clean via AST, seguranca (`Bandit`, `pip-audit`, `Gitleaks`), docstrings em PT-BR (`interrogate >= 100%`), **100% de cobertura branch** e empacotamento antes de registrar um commit.
 - **Diagnostico de Bloqueio em Hook Local ou CI:** Identificar a causa raiz quando `pre-commit run` ou algum job de `.github/workflows/ci.yml` falhar em estagios de `lint`, `validate`, `security`, `test`, `build` ou `commitlint`.
 - **Validacao de Mensagem de Commit (`commitlint`):** Conferir conformidade com o formato `tipo(escopo): assunto descritivo em PT-BR`, bloqueio de verbos em ingles e uso exclusivo de tipos e escopos homologados em `linters/commitlint.config.mjs`.
 - **Configuracao de Ganchos Git no Ambiente Local (WSL):** Instalar ou restaurar os hooks `pre-commit` e `commit-msg` apontando para `linters/pre-commit-config.yaml`.
@@ -25,7 +25,7 @@ Acione `precommit` sempre que precisar executar ou validar qualquer um dos cenar
 | Gate | Regra Estrita | Mecanismo de Verificacao |
 | :--- | :--- | :--- |
 | **Execucao Integral dos 5 Estagios Python** | Aprovar sequencialmente `lint`, `validate`, `security`, `test --coverage-fail-under 100` e `build` via `scripts/operations/clean_workspace.py`. | `clean_workspace.py` / `Makefile` |
-| **Cobertura Branch 100%** | O estagio `test` exige estritamente `--coverage-fail-under 100` (statements e branches) e docstrings em PT-BR (`interrogate >= 95%`). | `clean_workspace.py --stage test` |
+| **Cobertura Branch 100%** | O estagio `test` exige estritamente `--coverage-fail-under 100` (statements e branches) e docstrings em PT-BR (`interrogate >= 100%`). | `clean_workspace.py --stage test` |
 | **Pureza AST e Teto de 300 Linhas** | Zero imports proibidos entre camadas (`domain/`, `application/`) e maximo de **300 linhas** por arquivo em `src/vinyl_scraper/**/*.py`. | `clean_workspace.py --stage validate` / `lint` |
 | **Paridade Bidirecional Local <-> CI** | `linters/pre-commit-config.yaml` e `.github/workflows/ci.yml` executam exatamente os mesmos comandos e thresholds. | `pre-commit` + CI |
 | **Contrato `commitlint` em PT-BR** | Cabecalho `tipo(escopo): assunto descritivo em PT-BR` usando tipos e escopos validos em `linters/commitlint.config.mjs`, sem verbos em ingles no assunto. | Hook `commit-msg` (`commitlint`) |
@@ -93,7 +93,7 @@ Acione `precommit` sempre que precisar executar ou validar qualquer um dos cenar
 | `--stage lint` | Formatacao Ruff, regras de estilo, `vulture` (codigo morto) e teto de **300 linhas**. | Import/funcao sem uso ou arquivo `.py` acima de 300 linhas. | Remover codigo morto e decompor modulo longo em unidades coesas. |
 | `--stage validate` | `mypy --strict` e verificacao AST de fronteiras DDD/Clean. | Tipo ausente/`Any` indevido ou import externo em `domain/`/`application/`. | Completar anotacoes de tipo e mover integracao para `domain/ports.py` + `infrastructure/`. |
 | `--stage security` | `Bandit`, `pip-audit` e `Gitleaks`. | Padrao inseguro, CVE em dependencia ou credencial/arquivo `.env` rastreado. | Corrigir vulnerabilidade, atualizar pacote e remover segredos do staging. |
-| `--stage test --coverage-fail-under 100` | `pytest` offline com **100% branch** e `interrogate >= 95%`. | Branch condicional sem teste ou docstring ausente/em ingles. | Adicionar caso de teste offline e escrever docstring em **PT-BR**. |
+| `--stage test --coverage-fail-under 100` | `pytest` offline com **100% branch** e `interrogate >= 100%`. | Branch condicional sem teste ou docstring ausente/em ingles. | Adicionar caso de teste offline e escrever docstring em **PT-BR**. |
 | `--stage build` | Empacotamento e integridade estrutural do pacote Python. | Metadados invalidos ou erro de importacao no empacotamento. | Corrigir configuracao de build e validar imports. |
 | Hook `commit-msg` (`commitlint`) | Gramatica `tipo(escopo): assunto`, enum de tipos/escopos e bloqueio de ingles. | Verbo em ingles no assunto, escopo fora do enum ou linha longa no corpo. | Reescrever mensagem em **PT-BR** usando escopo homologado em `linters/commitlint.config.mjs`. |
 

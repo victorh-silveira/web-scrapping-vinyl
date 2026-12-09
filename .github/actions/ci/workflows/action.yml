@@ -13,12 +13,6 @@ runs:
       shell: bash
       run: python -m pip install pre-commit yamllint pyyaml
 
-    - name: Validar configuracao pre-commit
+    - name: Gates locais de workflows
       shell: bash
-      run: |
-        pre-commit validate-config .pre-commit-config.yaml
-        pre-commit validate-config linters/pre-commit-config.yaml
-
-    - name: Lint YAML de workflows
-      shell: bash
-      run: yamllint -c .yamllint.yaml .github/ linters/pre-commit-config.yaml .pre-commit-config.yaml
+      run: make ci-workflows
