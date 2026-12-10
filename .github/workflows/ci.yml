@@ -79,18 +79,8 @@ jobs:
         \ \\\n  -o /tmp/gitleaks.tar.gz\ntar -xzf /tmp/gitleaks.tar.gz -C /tmp\nmv\
         \ /tmp/gitleaks \"$HOME/.local/bin/gitleaks\"\nchmod +x \"$HOME/.local/bin/gitleaks\"\
         \n"
-    - name: Python | Parity
-      run: make quality-parity CI_PYTHON=python
-    - name: Python | Lint
-      run: make gate-python-lint CI_PYTHON=python
-    - name: Python | Validate
-      run: make gate-python-validate CI_PYTHON=python
-    - name: Python | Security
-      run: make gate-python-security CI_PYTHON=python
-    - name: Python | Test
-      run: make gate-python-test CI_PYTHON=python
-    - name: Python | Build
-      run: make gate-python-build CI_PYTHON=python
+    - name: Gates locais de python
+      run: make ci-python CI_PYTHON=python
     - name: Python | Clean
       shell: bash
       run: python scripts/operations/clean_workspace.py --area python --stage clean
