@@ -22,7 +22,7 @@ pip-audit==2.10.1              # Escaneia as dependências do projeto para encon
 # ---- TESTES & COBERTURA (hook test + make app-test) ----
 pytest==9.2.0                  # Framework principal para criação, organização e execução de testes automatizados
 pytest-cov==7.1.0              # Integração de cobertura com Pytest
-coverage==7.17.4               # Medição rigorosa de cobertura de statements e branches (exigência de 100%)
+coverage==7.18.0               # Medição rigorosa de cobertura de statements e branches (exigência de 100%)
 radon==6.0.1                   # Analise de complexidade ciclomática e índice de manutenibilidade
 mutmut==3.10.0                 # Teste de mutação no escopo de domínio configurado
 build==1.6.1                   # Empacotamento wheel PEP 517 para build e proveniência
