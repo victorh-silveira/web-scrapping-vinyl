@@ -12,10 +12,12 @@ REPO_ROOT = OPERATIONS_DIR.parent.parent
 SRC_ROOT = REPO_ROOT / "src" / "vinyl_scraper"
 TESTS_ROOT = REPO_ROOT / "tests"
 
-AREAS = ("python",)
+AREAS = ("python", "scripts", "github")
 STAGES = ("lint", "validate", "security", "test", "pytest", "build", "clean")
 AREA_STAGES: dict[str, tuple[str, ...]] = {
     "python": STAGES,
+    "scripts": ("lint", "validate", "security", "test", "build"),
+    "github": ("lint", "validate", "security", "test", "build"),
 }
 
 

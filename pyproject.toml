@@ -89,3 +89,8 @@ exclude_lines = [
     "if __name__ == .__main__.:",
     "\\.\\.\\.",
 ]
+
+[tool.mutmut]
+source_paths = ["src/vinyl_scraper/domain/value_objects.py"]
+also_copy = ["src"]
+pytest_add_cli_args_test_selection = ["tests/unit/domain/test_value_objects.py"]

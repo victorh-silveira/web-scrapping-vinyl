@@ -17,6 +17,13 @@ from gate_runtime import (
     run_command,
     run_tool,
 )
+from quality_checks import (
+    check_radon,
+    check_runtime_licenses,
+    current_time,
+    run_mutmut_gate,
+    verify_coverage_xml,
+)
 
 FORBIDDEN_IMPORTS: dict[str, set[str]] = {
     "domain": {"infrastructure", "presentation", "application"},
@@ -35,10 +42,11 @@ def _layer_of_import(module_name: str) -> str | None:
 
 
 def stage_lint() -> None:
-    """Executa Ruff lint/format, Interrogate docstrings, Vulture código morto e lint YAML/JSON."""
+    """Executa Ruff lint/format, Interrogate, Radon, Vulture e lint YAML/JSON."""
     run_tool("ruff", ["check", "src", "tests", "scripts"], "Ruff Check")
     run_tool("ruff", ["format", "--check", "src", "tests", "scripts"], "Ruff Format Check")
     run_tool("interrogate", ["-vv", "src"], "Interrogate Docstrings")
+    check_radon(SRC_ROOT)
     run_tool("vulture", [], "Vulture Dead Code Detection")
     stage_yaml_lint()
     stage_json_lint()
@@ -92,19 +100,27 @@ def stage_validate() -> None:
 
 
 def stage_test(fail_under: int = 100) -> None:
-    """Executa pytest com exigência de cobertura de branches."""
+    """Executa pytest com cobertura estrita 100% (linhas+desvios+diff) e Mutmut 100%."""
+    xml_path = REPO_ROOT / "coverage.xml"
+    if xml_path.exists():
+        xml_path.unlink()
+    started_at = current_time()
     run_tool("coverage", ["run", "--branch", "-m", "pytest"], "Pytest (branch coverage)")
     run_tool(
         "coverage",
         ["report", f"--fail-under={fail_under}"],
         f"Coverage report (min {fail_under}%)",
     )
+    run_tool("coverage", ["xml", "-o", str(xml_path)], "Coverage XML Export")
+    verify_coverage_xml(xml_path, started_at, REPO_ROOT)
+    run_mutmut_gate(REPO_ROOT)
 
 
 def stage_security() -> None:
-    """Executa Bandit SAST, pip-audit de dependências e Gitleaks para segredos."""
+    """Executa Bandit SAST, pip-audit, auditoria de licenças e Gitleaks."""
     run_tool("bandit", ["-r", "src", "-c", "pyproject.toml"], "Bandit Security Scan")
     run_tool("pip_audit", [], "Pip-audit Vulnerability Scan")
+    check_runtime_licenses()
     gitleaks = shutil.which("gitleaks")
     if gitleaks is None:
         fail("[ERRO] Gitleaks obrigatório no PATH.")
@@ -125,17 +141,26 @@ def stage_security() -> None:
 
 
 def stage_build() -> None:
-    """Compila todos os arquivos-fonte Python para bytecode."""
+    """Compila bytecode Python e gera wheel em dist/."""
     print("\n>>> Executando: compileall")
     if not compileall.compile_dir(str(SRC_ROOT), quiet=1):
         fail(f"[ERRO] Falha no compileall: {SRC_ROOT}")
     print("[OK] compileall concluido.")
+    run_tool("build", ["--wheel", "--no-isolation", "--outdir", "dist"], "Build Python Wheel")
 
 
 def stage_clean() -> None:
     """Remove caches locais, artefatos de cobertura e diretórios temporários de build."""
     print("\n>>> Executando: Clean Workspace")
-    cache_dirs = (".pytest_cache", ".mypy_cache", ".ruff_cache", "build", "dist", "htmlcov")
+    cache_dirs = (
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        "build",
+        "dist",
+        "htmlcov",
+        "mutants",
+    )
     for name in cache_dirs:
         target = REPO_ROOT / name
         if target.exists():
@@ -143,9 +168,10 @@ def stage_clean() -> None:
     for pycache in REPO_ROOT.rglob("__pycache__"):
         if ".venv" not in pycache.parts:
             shutil.rmtree(pycache, ignore_errors=True)
-    cov_file = REPO_ROOT / ".coverage"
-    if cov_file.exists():
-        cov_file.unlink()
+    for cov_name in (".coverage", "coverage.xml", ".mutmut-cache"):
+        cov_file = REPO_ROOT / cov_name
+        if cov_file.exists():
+            cov_file.unlink()
     print("[OK] Workspace limpo.")
 
 

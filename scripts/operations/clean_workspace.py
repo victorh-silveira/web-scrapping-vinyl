@@ -19,6 +19,7 @@ from python_gates import (  # noqa: E402
     stage_test,
     stage_validate,
 )
+from quality_checks import stage_github, stage_scripts  # noqa: E402
 
 
 def _dispatch(area: str, stage: str, coverage_fail_under: int) -> None:
@@ -29,6 +30,12 @@ def _dispatch(area: str, stage: str, coverage_fail_under: int) -> None:
         return
     if stage not in AREA_STAGES[area]:
         fail(f"[ERRO] Stage '{stage}' nao suportado para area '{area}'")
+    if area == "scripts":
+        stage_scripts(stage)
+        return
+    if area == "github":
+        stage_github(stage)
+        return
     if stage == "lint":
         stage_lint()
     elif stage == "validate":
@@ -49,8 +56,12 @@ def main() -> None:
     parser.add_argument("--coverage-fail-under", type=int, choices=(100,), default=100)
     args = parser.parse_args()
     use_repo_cwd()
-    _dispatch(args.area, args.stage, args.coverage_fail_under)
-    print("\n[SUCESSO] Estagio concluido com sucesso.")
+    try:
+        _dispatch(args.area, args.stage, args.coverage_fail_under)
+    except SystemExit:
+        print(f"[FALHA] AREA={args.area} STAGE={args.stage}", file=sys.stderr)
+        raise
+    print(f"\n[SUCESSO] AREA={args.area} STAGE={args.stage} concluido com sucesso.")
 
 
 if __name__ == "__main__":

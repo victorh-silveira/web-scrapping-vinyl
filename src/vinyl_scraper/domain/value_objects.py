@@ -33,10 +33,10 @@ class Money:
     def brl(cls, value: Decimal | str | int | float) -> Money:
         """Cria uma instância de Money em BRL a partir de um valor numérico ou string."""
         try:
-            dec = value if isinstance(value, Decimal) else Decimal(str(value))
+            dec = Decimal(str(value))
         except InvalidOperation as exc:
             raise InvalidMoneyError(f"Invalid monetary value: {value!r}") from exc
-        return cls(amount=dec, currency="BRL")
+        return cls(amount=dec)
 
     def discount_percentage_from(self, original: Money) -> Decimal:
         """Retorna o desconto percentual em relação a `original` (negativo se maior)."""
@@ -83,10 +83,12 @@ class BlackFridayWindow:
     def classify(self, timestamp: datetime) -> PriceWindowTag:
         """Classifica um timestamp em REGULAR, PRE_BLACK_FRIDAY ou BLACK_FRIDAY."""
         day = timestamp.date()
-        if self.start <= day <= self.end:
+        if day > self.end:
+            return PriceWindowTag.REGULAR
+        if day >= self.start:
             return PriceWindowTag.BLACK_FRIDAY
         pre_start = self.start - timedelta(days=self.pre_bf_days)
-        if pre_start <= day < self.start:
+        if day >= pre_start:
             return PriceWindowTag.PRE_BLACK_FRIDAY
         return PriceWindowTag.REGULAR
 

@@ -1,20 +1,31 @@
 name: Pipeline Summary
-description: Publica resumo da execucao dos jobs no GitHub Step Summary
+description: Publica resumo da execucao dos jobs no GitHub Step Summary em PT-BR
 
 inputs:
   commitlint:
-    description: Resultado do job commitlint
+    description: Resultado do job CI - Commitlint
     required: false
     default: "skipped"
   python:
-    description: Resultado do job python
+    description: Resultado do job CI - Python
     required: true
-  workflows:
-    description: Resultado do job workflows
+  github:
+    description: Resultado do job CI - GitHub
     required: true
+  scripts:
+    description: Resultado do job CI - Scripts
+    required: true
+  sast:
+    description: Resultado do job CI - SAST
+    required: true
+  provenance:
+    description: Resultado do job CI - Proveniência
+    required: false
+    default: "skipped"
   release:
-    description: Resultado do job release
-    required: true
+    description: Resultado do job CI - Release
+    required: false
+    default: "skipped"
 
 runs:
   using: composite
@@ -23,12 +34,15 @@ runs:
       shell: bash
       run: |
         {
-          echo "## Resumo da Pipeline CI/CD"
+          echo "## Resumo da Esteira CI/CD"
           echo ""
-          echo "| Job | Status |"
+          echo "| Job | Resultado |"
           echo "|---|---|"
           echo "| CI - Commitlint | ${{ inputs.commitlint }} |"
-          echo "| CI - Python (Lint, Validate, Security, Test, Build) | ${{ inputs.python }} |"
-          echo "| CI - Workflows | ${{ inputs.workflows }} |"
+          echo "| CI - Python (Lint, Validate, Segurança, Testes/Mutação 100%, Build) | ${{ inputs.python }} |"
+          echo "| CI - GitHub | ${{ inputs.github }} |"
+          echo "| CI - Scripts | ${{ inputs.scripts }} |"
+          echo "| CI - SAST (CodeQL) | ${{ inputs.sast }} |"
+          echo "| CI - Proveniência (Artefatos e SBOM) | ${{ inputs.provenance }} |"
           echo "| CI - Release | ${{ inputs.release }} |"
         } >> "$GITHUB_STEP_SUMMARY"
