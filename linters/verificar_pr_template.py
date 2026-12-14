@@ -18,6 +18,10 @@ def _required_headings(template_text: str) -> list[str]:
 
 def main() -> None:
     """Confere se o corpo do PR possui as seções obrigatórias do template em PT-BR."""
+    actor = os.environ.get("GITHUB_ACTOR", "").strip().lower()
+    if actor == "dependabot[bot]":
+        sys.stdout.write("[OK] PR do Dependabot: corpo gerado pelo GitHub (template PT-BR dispensado).\n")
+        return
     body = os.environ.get("PR_BODY", "").strip()
     if not body:
         raise SystemExit("Corpo do PR vazio: preencha .github/PULL_REQUEST_TEMPLATE.md.")
