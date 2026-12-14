@@ -26,4 +26,4 @@ coverage==7.18.0               # Medição rigorosa de cobertura de statements e
 radon==6.0.1                   # Analise de complexidade ciclomática e índice de manutenibilidade
 mutmut==3.10.0                 # Teste de mutação no escopo de domínio configurado
 build==1.6.1                   # Empacotamento wheel PEP 517 para build e proveniência
-hatchling==1.29.0              # Backend PEP 517 para geração de wheel sem isolamento de rede
+hatchling==1.33.0              # Backend PEP 517 para geração de wheel sem isolamento de rede
