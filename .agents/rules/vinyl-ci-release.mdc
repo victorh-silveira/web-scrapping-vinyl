@@ -81,3 +81,8 @@ make app-build
 pre-commit run --config linters/pre-commit-config.yaml --all-files
 make app-clean
 ```
+
+## Diagnóstico do pre-commit
+
+- Confirme localmente a sequência `lint`, `validate`, `security`, `test --coverage-fail-under 100` e `build`. Use `make` e `scripts/operations/clean_workspace.py`, incluindo `--area all` quando a mudança afetar outras áreas de validação.
+- Confira o gancho `commit-msg` e valide a mensagem em `linters/commitlint.config.mjs`. Pressupostos de SemVer e o changelog automático devem permanecer alinhados a `linters/releaserc.json`.

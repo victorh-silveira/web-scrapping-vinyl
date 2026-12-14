@@ -91,3 +91,7 @@ make app-security
 make app-test
 make app-build
 ```
+
+## Casos de borda das métricas
+
+- Valide a exclusão de formatos sem vinil, limites das janelas Pré-Black Friday e Black Friday, ausência de histórico e variação zero. Compare o score de custo-benefício com valores conhecidos, preservando a aritmética exata de `Money`.

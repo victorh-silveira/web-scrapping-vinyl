@@ -84,3 +84,13 @@ make app-validate
 make app-security
 make app-build
 ```
+
+## Diagnóstico de parsing, bloqueio e preços
+
+- Localize a entrada, a camada e a porta alteradas. Use fixtures HTML higienizadas em `tests/fixtures/`, testes de integração do parser e testes unitários de classificação e finanças. No CAPTCHA, confirme `ScraperBlockedError` e a preservação do histórico salvo.
+- Valide ASIN, formato anunciado, disponibilidade e normalização do preço em BRL. Cubra os casos de borda da [regra do domínio](vinyl-domain-pure.mdc).
+- Associe cada critério ao teste executado e ao resultado.
+
+## Paridade no pre-commit
+
+- Confirme que o hook e o CI exigem `test --coverage-fail-under 100` com testes offline. Consulte [a regra de CI](vinyl-ci-release.mdc) para o conjunto completo de portões.

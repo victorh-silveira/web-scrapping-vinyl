@@ -89,3 +89,18 @@ make app-security
 make app-test
 make app-build
 ```
+
+## Higiene do workspace
+
+- Use `make app-clean` ou o estágio `clean` de `scripts/operations/clean_workspace.py` para limpar caches, artefatos de empacotamento e resultados temporários nos escopos previstos pelo runner.
+- Mantenha arquivos `.env`, bancos `*.db`/`*.sqlite` e relatórios em `output/` fora do Git. Use Vulture no gate `app-lint` para localizar possíveis órfãos e confirme uso real antes de remover. Preserve o teto de 300 linhas.
+
+## Sincronização de superfícies
+
+- Use `git status -sb` e `git diff --name-only` para identificar as superfícies afetadas. Sincronize `docs/structure.md` para mudanças na árvore, `docs/arquitetura.md` para camadas e portas, e `README.md` para alterações na CLI, instalação ou configuração.
+- Ao alterar o harness, alinhe `AGENTS.md`, `GEMINI.md`, `docs/agent-coverage.md` e as regras aplicáveis. Confira links internos e mapeie skills por nome no catálogo global.
+- Ao alterar os gates, alinhe `docs/engineering-standards.md`, `docs/engineering-ci-release.md`, `README.md` e os alvos do `Makefile` com o runner, pre-commit e GitHub Actions. Preserve os testes offline e a cobertura de branches de 100%.
+
+## Recálculo e verificação offline
+
+- Reprocesse apenas o histórico local via `vinyl-scraper analyze --input <manifesto>`. Compare a tabela Rich e o JSON gerado e registre o resultado de cada critério da alteração.

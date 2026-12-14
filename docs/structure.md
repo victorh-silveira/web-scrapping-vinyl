@@ -5,7 +5,7 @@ web-scrapping-vinyl/
 ├── .agents/                    # Harness canônico de agentes generalistas
 │   ├── agents/                 # Personas (architect, qa-tester, devops-secops, release-engineer)
 │   ├── rules/                  # Regras universais (.mdc)
-│   ├── skills/                 # Habilidades especializadas (SKILL.md)
+│   ├── skills/README.md        # Roteamento para o catálogo global de skills
 │   └── mcp.json                # Manifesto MCP
 ├── .github/
 │   ├── actions/
@@ -24,6 +24,7 @@ web-scrapping-vinyl/
 │   └── presentation/           # CLI (Typer + Rich)
 ├── tests/                      # Suíte TDD (unit + integration + fixtures)
 ├── AGENTS.md                   # Manifesto SSOT para agentes de IA
+├── GEMINI.md                   # Espelho do manifesto AGENTS.md
 ├── Makefile                    # Orquestração local
 ├── pyproject.toml              # Dependências e configuração de ferramentas
 └── README.md                   # Visão geral e guia de uso
