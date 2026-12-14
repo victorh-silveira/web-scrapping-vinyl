@@ -1,5 +1,5 @@
 # ---- SCRAPING & PARSING HTML ----
-playwright==1.65.2             # Automação de navegador Chromium (headless/headed) para coleta dinâmica na Amazon BR
+playwright==1.66.0             # Automação de navegador Chromium (headless/headed) para coleta dinâmica na Amazon BR
 beautifulsoup4==4.15.0         # Parser HTML estruturado para extração de cards de produtos, preços e avaliações
 lxml==6.2.1                    # Parser XML/HTML de alta performance em C usado como backend pelo BeautifulSoup
 
