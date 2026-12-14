@@ -145,19 +145,19 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp
           mv /tmp/gitleaks "$HOME/.local/bin/gitleaks"
           chmod +x "$HOME/.local/bin/gitleaks"
-      - name: Python | Paridade
+      - name: Paridade | CI/CD
         run: make quality-parity CI_PYTHON=python
-      - name: Python | Lint
+      - name: Lint | Python
         run: make app-gate AREA=python STAGE=lint CI_PYTHON=python
-      - name: Python | Validate
+      - name: Validate | Python
         run: make app-gate AREA=python STAGE=validate CI_PYTHON=python
-      - name: Python | Segurança
+      - name: Segurança | Python
         run: make app-gate AREA=python STAGE=security CI_PYTHON=python
-      - name: Python | Testes e Mutação 100%
+      - name: Testes | Python
         env:
           GITHUB_BASE_REF: ${{ github.base_ref }}
         run: make app-gate AREA=python STAGE=test CI_PYTHON=python
-      - name: Python | Build
+      - name: Build | Python
         run: make app-gate AREA=python STAGE=build CI_PYTHON=python
 
   github:
@@ -180,9 +180,9 @@ jobs:
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
           mv /tmp/actionlint "$HOME/.local/bin/actionlint"
           chmod +x "$HOME/.local/bin/actionlint"
-      - name: GitHub | Lint
+      - name: Lint | GitHub
         run: make app-gate AREA=github STAGE=lint CI_PYTHON=python
-      - name: GitHub | Validate
+      - name: Validate | GitHub
         run: make app-gate AREA=github STAGE=validate CI_PYTHON=python
 
   scripts:
@@ -195,9 +195,9 @@ jobs:
         uses: actions/checkout@v7
       - name: Setup Python
         uses: ./.github/actions/ci/setup-python
-      - name: Scripts | Lint (ShellCheck)
+      - name: Lint | Scripts
         run: make app-gate AREA=scripts STAGE=lint CI_PYTHON=python
-      - name: Scripts | Validate (bash -n)
+      - name: Validate | Scripts
         run: make app-gate AREA=scripts STAGE=validate CI_PYTHON=python
 
   sast-python:
