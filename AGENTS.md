@@ -21,8 +21,16 @@ Mantenha Money e as regras de preços no domínio, o histórico incremental em S
 - [Python-Senior](.agents/agents/python-senior.md) — Revisa tipagem, recursos e compatibilidade do código Python.
 - [DevOps-Senior · GitHub Actions](.agents/agents/devops-github-actions-senior.md) — Revisa mudanças operacionais em GitHub Actions.
 
-Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a [skill de validação por camada](.agents/skills/validacao-por-camada/SKILL.md). Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
+Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a skill global `verification-before-completion`. Use o [prompt-modelo](prompt-model.md) para descrever a tarefa.
 
+
+## Skills Globais e Economia de Tokens
+
+- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `ddd-hexagonal-architect` e `zero-defect-quality-gate`.
+- Desenvolvimento e validação: `python-pro`, `pytest-skill`, `test-driven-development`, `systematic-debugging`, `verification-before-completion` e `code-review`.
+- Integração contínua: `github-actions-advanced`.
+
+Carregue skills por nome no catálogo global instalado em `~/.gemini/config/skills/` ou `~/.codex/skills/`. Restrinja a leitura aos arquivos do fluxo afetado, delegue frentes independentes com contexto delimitado e mantenha no chat apenas as decisões e os resultados de verificação.
 
 ## 1. Idioma, Ambiente Operacional e Sobriedade
 
@@ -107,17 +115,7 @@ O diretório [`.agents/`](.agents/) padroniza subagentes, regras permanentes, ha
 | **Doutrina Ética Anti-Bot** | [`.agents/rules/vinyl-llm-doctrine.mdc`](.agents/rules/vinyl-llm-doctrine.mdc) | Proibição de contorno de CAPTCHAs da Amazon BR; levantamento imediato de `ScraperBlockedError` preservando dados já coletados. |
 | **TDD e Cobertura 100%** | [`.agents/rules/vinyl-testing.mdc`](.agents/rules/vinyl-testing.mdc) | Testes unitários em `tests/unit/` antes da implementação e aprovação obrigatória em `--coverage-fail-under 100`. |
 
-### 6.3 Habilidades Especializadas (`.agents/skills/`)
-
-| Habilidade | Arquivo Canônico | Aplicação Operacional |
-| :--- | :--- | :--- |
-| **`vinyl-analyze-debug`** | [`.agents/skills/vinyl-analyze-debug/SKILL.md`](.agents/skills/vinyl-analyze-debug/SKILL.md) | Depuração offline de parsing HTML via fixtures em `tests/fixtures/`, classificação de edições e recálculo via `vinyl-scraper analyze --input ...`. |
-| **`vinyl-ci-release`** | [`.agents/skills/vinyl-ci-release/SKILL.md`](.agents/skills/vinyl-ci-release/SKILL.md) | Manutenção da paridade bidirecional entre `pre-commit`, `Makefile` e `.github/workflows/ci.yml`, além de `linters/releaserc.json` e `docs/CHANGELOG.md`. |
-| **`vinyl-precommit`** | [`.agents/skills/vinyl-precommit/SKILL.md`](.agents/skills/vinyl-precommit/SKILL.md) | Execução sequencial dos 5 estágios via `clean_workspace.py` (`lint`, `validate`, `security`, `test --coverage-fail-under 100`, `build`) e `commitlint`. |
-| **`vinyl-repo-hygiene`** | [`.agents/skills/vinyl-repo-hygiene/SKILL.md`](.agents/skills/vinyl-repo-hygiene/SKILL.md) | Remoção determinística de caches locais via `clean_workspace.py --stage clean` e auditoria de arquivos órfãos e runtime. |
-| **`vinyl-surface-sync`** | [`.agents/skills/vinyl-surface-sync/SKILL.md`](.agents/skills/vinyl-surface-sync/SKILL.md) | Sincronização obrigatória entre código, testes, `Makefile`, `docs/structure.md`, `docs/agent-coverage.md` e `README.md` após mudanças estruturais. |
-
-### 6.4 Manifesto MCP (`.agents/mcp.json`)
+### 6.3 Manifesto MCP (`.agents/mcp.json`)
 
 - Arquivo canônico: [`.agents/mcp.json`](.agents/mcp.json) (`{"mcpServers": {}}`), mantendo o harness 100% autocontido e offline no ambiente WSL Linux, sem exposição de credenciais externas.
 
@@ -156,13 +154,13 @@ Governada por [`linters/commitlint.config.mjs`](linters/commitlint.config.mjs) e
 
 | Tipo de Tarefa | Leitura Inicial Obrigatória | Subagente / Skill Recomendada |
 | :--- | :--- | :--- |
-| Qualquer alteração estrutural no repositório | este arquivo + [`docs/agent-coverage.md`](docs/agent-coverage.md) + [`docs/structure.md`](docs/structure.md) | `vinyl-surface-sync` |
-| Arquitetura DDD, Clean, `domain/ports.py` ou `Money` | [`docs/arquitetura.md`](docs/arquitetura.md) + [`docs/structure.md`](docs/structure.md) | `arquiteto-de-software-senior` / `vinyl-analyze-debug` |
-| Depuração de parsing HTML, filtros ou cálculo Black Friday | [`tests/fixtures/`](tests/fixtures/) + [`docs/arquitetura.md`](docs/arquitetura.md) | `vinyl-analyze-debug` / `testes-senior` |
-| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-senior` / `vinyl-precommit` |
-| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-senior` / `vinyl-precommit` |
-| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `ci-cd-senior` / `vinyl-ci-release` |
-| Higienização de caches e auditoria de runtime | [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py) | `vinyl-repo-hygiene` |
+| Qualquer alteração estrutural no repositório | este arquivo + [`docs/agent-coverage.md`](docs/agent-coverage.md) + [`docs/structure.md`](docs/structure.md) | `verification-before-completion` |
+| Arquitetura DDD, Clean, `domain/ports.py` ou `Money` | [`docs/arquitetura.md`](docs/arquitetura.md) + [`docs/structure.md`](docs/structure.md) | `arquiteto-de-software-senior` / `systematic-debugging` |
+| Depuração de parsing HTML, filtros ou cálculo Black Friday | [`tests/fixtures/`](tests/fixtures/) + [`docs/arquitetura.md`](docs/arquitetura.md) | `systematic-debugging` / `testes-senior` |
+| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-senior` / `zero-defect-quality-gate` |
+| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-senior` / `zero-defect-quality-gate` |
+| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `ci-cd-senior` / `github-actions-advanced` |
+| Higienização de caches e auditoria de runtime | [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py) | `zero-defect-quality-gate` |
 
 ---
 
@@ -180,3 +178,4 @@ Antes de considerar qualquer tarefa concluída no **Amazon BR Vinyl Scraper**:
    make app-build
    pre-commit run --config linters/pre-commit-config.yaml --all-files
    make app-clean
+   ```
