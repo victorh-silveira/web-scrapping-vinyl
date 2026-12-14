@@ -200,33 +200,27 @@ jobs:
       - name: Validate | Scripts
         run: make app-gate AREA=scripts STAGE=validate CI_PYTHON=python
 
-  sast:
-    name: CI - SAST (${{ matrix.label }})
+  sast-python:
+    name: CI - SAST (Python)
     needs: [commitlint]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
       security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - label: Python
-            language: python
     steps:
       - name: Obter código fonte
         uses: actions/checkout@v7
-      - name: Inicializar CodeQL (${{ matrix.label }})
+      - name: Inicializar CodeQL (Python)
         uses: github/codeql-action/init@v4
         with:
-          languages: ${{ matrix.language }}
-      - name: Analisar CodeQL (${{ matrix.label }})
+          languages: python
+      - name: Analisar CodeQL (Python)
         uses: github/codeql-action/analyze@v4
 
   provenance:
     name: CI - Proveniência
-    needs: [python, github, scripts, sast]
+    needs: [python, github, scripts, sast-python]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -311,7 +305,7 @@ jobs:
 
   pipeline-summary:
     name: CI/CD - Resumo
-    needs: [commitlint, python, github, scripts, sast, provenance, release]
+    needs: [commitlint, python, github, scripts, provenance, release]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -325,6 +319,5 @@ jobs:
           python: ${{ needs.python.result }}
           github: ${{ needs.github.result }}
           scripts: ${{ needs.scripts.result }}
-          sast: ${{ needs.sast.result }}
           provenance: ${{ needs.provenance.result }}
           release: ${{ needs.release.result }}
