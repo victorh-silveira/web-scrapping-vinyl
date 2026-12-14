@@ -37,7 +37,7 @@ Contrato normativo obrigatorio para agentes de IA e desenvolvedores em toda cria
 | Gate | Regra Estrita | Mecanismo de Verificacao |
 | :--- | :--- | :--- |
 | **Tipagem Estrita (`mypy --strict`)** | Todo codigo em `src/vinyl_scraper/` passa em `mypy --strict` sem tipagem implicita ou `Any` indevido. | `scripts/operations/clean_workspace.py --stage validate` |
-| **Docstrings PT-BR (`interrogate >= 100%`)** | Modulos, classes e metodos publicos documentados em **PT-BR** com cobertura minima de **95%**. | `scripts/operations/clean_workspace.py --stage test` |
+| **Docstrings PT-BR (`interrogate >= 100%`)** | Modulos, classes e metodos publicos documentados em **PT-BR** com cobertura minima de **100%**. | `scripts/operations/clean_workspace.py --stage test` |
 | **Teto de 300 Linhas** | Nenhum arquivo `.py` em `src/vinyl_scraper/` excede **300 linhas** de codigo. | `scripts/operations/clean_workspace.py --stage lint` |
 | **Zero Codigo Morto (`vulture`)** | Nenhum import, variavel, metodo ou classe sem uso permanece no codigo-fonte. | `scripts/operations/clean_workspace.py --stage lint` |
 | **Bloqueio de `--no-verify`** | Proibido forcar commits com `--no-verify`, suprimir linters ou usar emojis no repositorio. | `linters/pre-commit-config.yaml` + CI |
