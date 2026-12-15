@@ -26,9 +26,9 @@ Aplique a [regra de engenharia](.agents/rules/engenharia-senior.mdc) e a skill g
 
 ## Skills Globais e Economia de Tokens
 
-- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `ddd-hexagonal-architect` e `zero-defect-quality-gate`.
+- Sempre ativas: `caveman`, `handoff`, `dispatching-parallel-agents`, `subagent-driven-development`, `using-superpowers`, `writing-plans`, `executing-plans`, `domain-driven-design`.
 - Desenvolvimento e validação: `python-pro`, `pytest-skill`, `test-driven-development`, `systematic-debugging`, `verification-before-completion` e `code-review`.
-- Integração contínua: `github-actions-advanced`.
+- Integração contínua: `github-actions`.
 
 Carregue skills por nome no catálogo global instalado em `~/.gemini/config/skills/` ou `~/.codex/skills/`. Restrinja a leitura aos arquivos do fluxo afetado, delegue frentes independentes com contexto delimitado e mantenha no chat apenas as decisões e os resultados de verificação.
 
@@ -157,10 +157,10 @@ Governada por [`linters/commitlint.config.mjs`](linters/commitlint.config.mjs) e
 | Qualquer alteração estrutural no repositório | este arquivo + [`docs/agent-coverage.md`](docs/agent-coverage.md) + [`docs/structure.md`](docs/structure.md) | `verification-before-completion` |
 | Arquitetura DDD, Clean, `domain/ports.py` ou `Money` | [`docs/arquitetura.md`](docs/arquitetura.md) + [`docs/structure.md`](docs/structure.md) | `arquiteto-de-software-senior` / `systematic-debugging` |
 | Depuração de parsing HTML, filtros ou cálculo Black Friday | [`tests/fixtures/`](tests/fixtures/) + [`docs/arquitetura.md`](docs/arquitetura.md) | `systematic-debugging` / `testes-senior` |
-| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-senior` / `zero-defect-quality-gate` |
-| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-senior` / `zero-defect-quality-gate` |
-| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `ci-cd-senior` / `github-actions-advanced` |
-| Higienização de caches e auditoria de runtime | [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py) | `zero-defect-quality-gate` |
+| Testes unitários/integração offline e cobertura 100% | [`docs/engineering-standards.md`](docs/engineering-standards.md) + `tests/unit/` | `qa-senior` / `verification-before-completion` |
+| Qualidade estática, AST, SecOps e pre-commit local | [`docs/engineering-standards.md`](docs/engineering-standards.md) + [`linters/pre-commit-config.yaml`](linters/pre-commit-config.yaml) | `devops-senior` / `verification-before-completion` |
+| CI/CD bidirecional, Commitlint e Semantic Release | [`docs/engineering-ci-release.md`](docs/engineering-ci-release.md) + [`linters/releaserc.json`](linters/releaserc.json) | `ci-cd-senior` / `github-actions` |
+| Higienização de caches e auditoria de runtime | [`scripts/operations/clean_workspace.py`](scripts/operations/clean_workspace.py) | `verification-before-completion` |
 
 ---
 
