@@ -13,7 +13,7 @@ yamllint==1.38.0               # Valida estilo, indentação e regras sintática
 PyYAML==6.0.4                  # Parser YAML usado na validação estrutural dos arquivos de configuração
 
 # ---- VALIDACAO & TIPAGEM (hook validate + make app-validate) ----
-mypy==2.4.1                    # Verificador estático de tipos em modo strict para src/vinyl_scraper
+mypy==2.5.0                    # Verificador estático de tipos em modo strict para src/vinyl_scraper
 
 # ---- SEGURANCA (hook security + make app-security) ----
 bandit==1.9.4                  # Varre o código em busca de vulnerabilidades e falhas comuns de segurança em Python
