@@ -10,7 +10,7 @@ ruff==0.17.8                   # Linter e formatador de código Python extremame
 interrogate==1.7.0             # Verifica a cobertura de docstrings em módulos, classes e funções
 vulture==2.16                  # Identifica código morto (variáveis, funções e classes que não são utilizadas)
 yamllint==1.38.0               # Valida estilo, indentação e regras sintáticas de arquivos YAML (.github, pre-commit)
-PyYAML==6.0.4                  # Parser YAML usado na validação estrutural dos arquivos de configuração
+PyYAML==6.0.5                  # Parser YAML usado na validação estrutural dos arquivos de configuração
 
 # ---- VALIDACAO & TIPAGEM (hook validate + make app-validate) ----
 mypy==2.5.0                    # Verificador estático de tipos em modo strict para src/vinyl_scraper
